@@ -32,7 +32,7 @@ FlashShield BNPL is a real-time credit underwriting and anti-debt-trap engine bu
    ```
 
 ## Team
-- **Monomoy Dikshit** — Team Lead, System Architecture, Round 1 PPT & Stage Pitch
+- **Sanchayan** — Team Lead,Frontend & Live Interactive Dashboard UI
+- **Monomoy Dikshit** —  System Architecture, Round 1 PPT & Stage Pitch
 - **Samir** — AI/ML Underwriting Model, SHAP Explainability & Synthetic Data
 - **Priyam** — Backend APIs, Anti-Stacking Concurrency Locks & Database
-- **Sanchayan** — Frontend & Live Interactive Dashboard UI
