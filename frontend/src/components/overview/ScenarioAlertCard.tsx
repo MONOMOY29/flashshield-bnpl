@@ -201,7 +201,7 @@ export function ScenarioAlertCard() {
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={() => navigate('/investigation')}
+              onClick={() => navigate(`/investigation?scenario=${scenario.id}`)}
               className="rounded-xl bg-accent-primary px-3.5 py-2 text-xs font-semibold text-text-on-accent transition-opacity hover:opacity-90"
             >
               Open Risk Investigation

@@ -21,7 +21,7 @@ export function MandatePreviewCard({ mandate }: MandatePreviewCardProps) {
         </div>
         <button
           type="button"
-          onClick={() => navigate('/mandates')}
+          onClick={() => navigate(`/mandates?mandate=${mandate.id}`)}
           className="inline-flex items-center gap-1 text-xs font-semibold text-accent-primary hover:underline"
         >
           <span>View Details</span>
@@ -79,7 +79,7 @@ export function MandatePreviewCard({ mandate }: MandatePreviewCardProps) {
 
           <button
             type="button"
-            onClick={() => navigate('/investigation')}
+            onClick={() => navigate(`/investigation?mandate=${mandate.id}`)}
             className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-accent-primary px-3.5 py-2 text-xs font-semibold text-text-on-accent transition-opacity hover:opacity-90"
           >
             <span>Investigate Mandate</span>
