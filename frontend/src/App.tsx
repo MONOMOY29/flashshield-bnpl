@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { ThemeProvider } from './context/ThemeProvider'
 import { AppShell } from './components/layout/AppShell'
 import { NAV_ITEMS } from './config/navigation'
+import { OverviewPage } from './pages/OverviewPage'
 import { PlaceholderPage } from './pages/PlaceholderPage'
 
 export function App() {
@@ -15,11 +16,15 @@ export function App() {
                 key={item.id}
                 path={item.path}
                 element={
-                  <PlaceholderPage
-                    title={item.label}
-                    description={item.description}
-                    icon={item.icon}
-                  />
+                  item.id === 'overview' ? (
+                    <OverviewPage />
+                  ) : (
+                    <PlaceholderPage
+                      title={item.label}
+                      description={item.description}
+                      icon={item.icon}
+                    />
+                  )
                 }
               />
             ))}

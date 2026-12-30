@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Bell, ChevronDown, Menu, Monitor, Moon, Search, Sun } from 'lucide-react'
 import { useTheme } from '../../context/ThemeProvider'
 import type { ThemePreference } from '../../types/theme'
@@ -14,6 +15,9 @@ const THEME_OPTIONS: { value: ThemePreference; label: string; icon: typeof Sun }
 
 export function TopNavbar({ onOpenMobileMenu }: TopNavbarProps) {
   const { preference, setPreference } = useTheme()
+  const [activeMenu, setActiveMenu] = useState<'notifications' | 'profile' | null>(
+    null,
+  )
 
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-border-subtle bg-bg-canvas/90 px-4 backdrop-blur-md sm:px-6">
@@ -74,28 +78,63 @@ export function TopNavbar({ onOpenMobileMenu }: TopNavbarProps) {
           })}
         </div>
 
-        <button
-          type="button"
-          aria-label="Notifications"
-          title="Notifications (Coming soon)"
-          className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border-subtle bg-bg-card text-text-secondary hover:bg-bg-secondary hover:text-text-primary transition-colors"
-        >
-          <Bell className="h-4 w-4" />
-        </button>
+        <div className="relative">
+          <button
+            type="button"
+            aria-label="Notifications"
+            aria-expanded={activeMenu === 'notifications'}
+            onClick={() =>
+              setActiveMenu((prev) =>
+                prev === 'notifications' ? null : 'notifications',
+              )
+            }
+            className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border-subtle bg-bg-card text-text-secondary hover:bg-bg-secondary hover:text-text-primary transition-colors"
+          >
+            <Bell className="h-4 w-4" />
+          </button>
 
-        <button
-          type="button"
-          aria-label="User profile menu"
-          className="inline-flex h-10 items-center gap-2.5 rounded-xl border border-border-subtle bg-bg-card px-2.5 text-sm font-medium text-text-primary hover:bg-bg-secondary transition-colors"
-        >
-          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-accent-primary text-xs font-bold text-text-on-accent">
-            S
-          </span>
-          <span className="hidden md:inline max-w-[130px] truncate">
-            Sanchayan Saha
-          </span>
-          <ChevronDown className="hidden md:inline h-4 w-4 text-text-secondary" />
-        </button>
+          {activeMenu === 'notifications' && (
+            <div className="absolute right-0 mt-2 w-64 rounded-xl border border-border-subtle bg-bg-elevated p-3 text-xs text-text-secondary shadow-[var(--shadow-panel)]">
+              <div className="font-semibold text-text-primary">
+                Notifications
+              </div>
+              <p className="mt-1">
+                Live notification feeds are unavailable in this prototype.
+              </p>
+            </div>
+          )}
+        </div>
+
+        <div className="relative">
+          <button
+            type="button"
+            aria-label="User profile menu"
+            aria-expanded={activeMenu === 'profile'}
+            onClick={() =>
+              setActiveMenu((prev) => (prev === 'profile' ? null : 'profile'))
+            }
+            className="inline-flex h-10 items-center gap-2.5 rounded-xl border border-border-subtle bg-bg-card px-2.5 text-sm font-medium text-text-primary hover:bg-bg-secondary transition-colors"
+          >
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-accent-primary text-xs font-bold text-text-on-accent">
+              S
+            </span>
+            <span className="hidden md:inline max-w-[130px] truncate">
+              Sanchayan Saha
+            </span>
+            <ChevronDown className="hidden md:inline h-4 w-4 text-text-secondary" />
+          </button>
+
+          {activeMenu === 'profile' && (
+            <div className="absolute right-0 mt-2 w-64 rounded-xl border border-border-subtle bg-bg-elevated p-3 text-xs text-text-secondary shadow-[var(--shadow-panel)]">
+              <div className="font-semibold text-text-primary">
+                Sanchayan Saha
+              </div>
+              <p className="mt-1">
+                Demo profile · Account switching and authentication are unavailable in this prototype.
+              </p>
+            </div>
+          )}
+        </div>
       </div>
     </header>
   )
