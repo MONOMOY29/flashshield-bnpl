@@ -150,7 +150,7 @@ export function InvestigationPage() {
             <div className="rounded-xl border border-border-subtle bg-bg-secondary/60 p-3">
               <dt className="text-text-secondary">Current Amount</dt>
               <dd className="mt-0.5 text-sm font-bold text-text-primary tabular-nums">
-                ₹{scenario ? scenario.amountInr : mandate.amountInr}
+                ₹{mandate.amountInr}
               </dd>
             </div>
             <div className="rounded-xl border border-border-subtle bg-bg-secondary/60 p-3">

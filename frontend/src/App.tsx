@@ -2,10 +2,13 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { ThemeProvider } from './context/ThemeProvider'
 import { AppShell } from './components/layout/AppShell'
 import { NAV_ITEMS } from './config/navigation'
+import { ApprovalsPage } from './pages/ApprovalsPage'
 import { InvestigationPage } from './pages/InvestigationPage'
 import { MandatesPage } from './pages/MandatesPage'
 import { OverviewPage } from './pages/OverviewPage'
 import { PlaceholderPage } from './pages/PlaceholderPage'
+import { RecoveryPage } from './pages/RecoveryPage'
+import { TimelinePage } from './pages/TimelinePage'
 
 export function App() {
   return (
@@ -28,6 +31,12 @@ export function App() {
                 element = <MandatesPage />
               } else if (item.id === 'investigation') {
                 element = <InvestigationPage />
+              } else if (item.id === 'timeline') {
+                element = <TimelinePage />
+              } else if (item.id === 'recovery') {
+                element = <RecoveryPage />
+              } else if (item.id === 'approvals') {
+                element = <ApprovalsPage />
               }
 
               return <Route key={item.id} path={item.path} element={element} />

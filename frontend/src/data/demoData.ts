@@ -1,5 +1,6 @@
 import type {
   ActivityEvent,
+  AlertLevel,
   AnalyzeResponse,
   DemoMandate,
   DemoScenario,
@@ -108,7 +109,7 @@ export const DEMO_MANDATES: DemoMandate[] = [
     id: 'm_508',
     merchant: 'QuickHost DNS',
     merchantId: 'merch_quickhost',
-    amountInr: 899,
+    amountInr: 299,
     baselineInr: 299,
     frequency: 'Monthly',
     nextDebit: '04 Jan 2027',
@@ -362,15 +363,25 @@ export const DEMO_RECENT_ACTIVITY: ActivityEvent[] = [
   },
 ]
 
+function getMandateSnapshot(mandateId: string) {
+  const m = DEMO_MANDATES.find((item) => item.id === mandateId)
+  if (!m) {
+    throw new Error(`Missing demo mandate: ${mandateId}`)
+  }
+  return {
+    mandateId: m.id,
+    merchant: m.merchant,
+    amountInr: m.amountInr,
+  }
+}
+
 export const DEMO_SCENARIOS: DemoScenario[] = [
   {
     id: 'A',
     shortLabel: 'Scenario A · Normal',
     title: 'Normal (steady ₹199)',
     subtitle: 'Stable recurring amount matching the historical mandate baseline.',
-    mandateId: 'm_502',
-    merchant: 'CloudVault Pro',
-    amountInr: 199,
+    ...getMandateSnapshot('m_502'),
     analysis: {
       alert_level: 'normal',
       risk_score: 0.08,
@@ -391,9 +402,7 @@ export const DEMO_SCENARIOS: DemoScenario[] = [
     shortLabel: 'Scenario B · Amount Change',
     title: 'Amount Change (₹199 to ₹799)',
     subtitle: 'Sudden +301% debit jump compared to the established ₹199 baseline.',
-    mandateId: 'm_501',
-    merchant: 'StreamX Media',
-    amountInr: 799,
+    ...getMandateSnapshot('m_501'),
     analysis: {
       alert_level: 'high_review',
       risk_score: 0.78,
@@ -415,9 +424,7 @@ export const DEMO_SCENARIOS: DemoScenario[] = [
     shortLabel: 'Scenario C · Frequency Shift',
     title: 'Frequency Shift (burst debits)',
     subtitle: 'Multiple debit attempts compressed into a short cadence window.',
-    mandateId: 'm_503',
-    merchant: 'FitPulse Club',
-    amountInr: 499,
+    ...getMandateSnapshot('m_503'),
     analysis: {
       alert_level: 'high_review',
       risk_score: 0.75,
@@ -439,9 +446,7 @@ export const DEMO_SCENARIOS: DemoScenario[] = [
     shortLabel: 'Scenario D · Linked Incident',
     title: 'Linked Incident (shared payee)',
     subtitle: 'Payee identifier overlaps with multiple synthetic complaint records.',
-    mandateId: 'm_508',
-    merchant: 'QuickHost DNS',
-    amountInr: 299,
+    ...getMandateSnapshot('m_508'),
     analysis: {
       alert_level: 'high_review',
       risk_score: 0.86,
@@ -463,9 +468,7 @@ export const DEMO_SCENARIOS: DemoScenario[] = [
     shortLabel: 'Scenario E · False Positive',
     title: 'False Positive (benign merchant)',
     subtitle: 'Minor billing variation offset by benign merchant history.',
-    mandateId: 'm_506',
-    merchant: 'NoteSync SaaS',
-    amountInr: 399,
+    ...getMandateSnapshot('m_506'),
     analysis: {
       alert_level: 'review',
       risk_score: 0.36,
@@ -679,4 +682,189 @@ export function getMandateInvestigation(
       'Merchant KYC registration and external dispute feed are represented with synthetic DEMO DATA.',
     ],
   }
+}
+
+export interface TimelineEventItem {
+  id: string
+  date: string
+  type:
+    | 'Mandate Created'
+    | 'Recurring Debit'
+    | 'Amount Change'
+    | 'Frequency Shift'
+    | 'Alert Flagged'
+    | 'Investigation Opened'
+    | 'Case Updated'
+  merchant: string
+  mandateId: string
+  amountInr?: number
+  alertLevel: AlertLevel
+  summary: string
+  details: string
+}
+
+export function getTimelineEvents(): TimelineEventItem[] {
+  const events: TimelineEventItem[] = []
+
+  for (const m of DEMO_MANDATES) {
+    const inv = getMandateInvestigation(m.id)
+    const history = getMandateDebitHistory(m)
+    const prior = history[1]
+
+    if (m.id === 'm_501') {
+      events.push({
+        id: `tl_${m.id}_alert`,
+        date: m.previousDebit,
+        type: 'Amount Change',
+        merchant: m.merchant,
+        mandateId: m.id,
+        amountInr: m.amountInr,
+        alertLevel: m.alertLevel,
+        summary: `Debit jumped from ₹${m.baselineInr} baseline to ₹${m.amountInr} (+301%)`,
+        details: `${inv.analysis.reason_codes[0]}. Counter-evidence: ${inv.analysis.counter_evidence[0]}.`,
+      })
+    } else if (m.id === 'm_503') {
+      events.push({
+        id: `tl_${m.id}_alert`,
+        date: m.previousDebit,
+        type: 'Frequency Shift',
+        merchant: m.merchant,
+        mandateId: m.id,
+        amountInr: m.amountInr,
+        alertLevel: m.alertLevel,
+        summary: `3 burst debit attempts within 48 hours vs 7-day cadence`,
+        details: `${inv.analysis.reason_codes[0]}. Counter-evidence: ${inv.analysis.counter_evidence[0]}.`,
+      })
+    } else if (m.id === 'm_508') {
+      events.push({
+        id: `tl_${m.id}_alert`,
+        date: m.previousDebit,
+        type: 'Alert Flagged',
+        merchant: m.merchant,
+        mandateId: m.id,
+        amountInr: m.amountInr,
+        alertLevel: m.alertLevel,
+        summary: `Shared downstream payee linked to 3 synthetic complaints`,
+        details: `${inv.analysis.reason_codes[0]}. Eligible for human-approved Recovery Ring evidence packet.`,
+      })
+    } else if (m.alertLevel !== 'normal') {
+      events.push({
+        id: `tl_${m.id}_alert`,
+        date: m.previousDebit,
+        type: m.openInvestigation ? 'Investigation Opened' : 'Alert Flagged',
+        merchant: m.merchant,
+        mandateId: m.id,
+        amountInr: m.amountInr,
+        alertLevel: m.alertLevel,
+        summary: inv.analysis.reason_codes[0],
+        details: `Baseline ₹${m.baselineInr} (${m.frequency}). ${inv.analysis.counter_evidence[0]}.`,
+      })
+    } else {
+      events.push({
+        id: `tl_${m.id}_debit`,
+        date: m.previousDebit,
+        type: 'Recurring Debit',
+        merchant: m.merchant,
+        mandateId: m.id,
+        amountInr: m.amountInr,
+        alertLevel: 'normal',
+        summary: `Routine ${m.frequency.toLowerCase()} debit matched ₹${m.baselineInr} baseline`,
+        details: `Mandate age ${m.mandateAgeDays} days. Next scheduled debit: ${m.nextDebit}.`,
+      })
+    }
+
+    if (prior) {
+      events.push({
+        id: `tl_${m.id}_prior`,
+        date: prior.date,
+        type: 'Recurring Debit',
+        merchant: m.merchant,
+        mandateId: m.id,
+        amountInr: prior.amountInr,
+        alertLevel: 'normal',
+        summary: prior.note,
+        details: `Prior settled cycle for ${m.merchant} (${m.id}) at ₹${m.baselineInr} baseline.`,
+      })
+    }
+  }
+
+  return events.sort((a, b) => {
+    const timeDiff = parseDemoDate(b.date).getTime() - parseDemoDate(a.date).getTime()
+    if (timeDiff !== 0) return timeDiff
+    return a.mandateId.localeCompare(b.mandateId)
+  })
+}
+
+export interface ApprovalCaseItem {
+  caseId: string
+  mandate: DemoMandate
+  analysis: AnalyzeResponse
+  detectionCategory: string
+  proposedAction: string
+}
+
+export function getApprovalCases(): ApprovalCaseItem[] {
+  return DEMO_MANDATES.map((m) => {
+    const inv = getMandateInvestigation(m.id)
+    return {
+      caseId: `CASE-${m.id.replace('m_', '')}`,
+      mandate: m,
+      analysis: inv.analysis,
+      detectionCategory: inv.detectionCategory,
+      proposedAction: inv.analysis.suggested_action,
+    }
+  }).filter((item) => item.analysis.requires_human_approval)
+}
+
+export interface RecoveryChecklistItem {
+  id: string
+  label: string
+  provenance: 'Verified' | 'Inferred' | 'Synthetic' | 'Unavailable'
+  detail: string
+}
+
+export interface RecoveryCaseItem {
+  caseId: string
+  mandate: DemoMandate
+  analysis: AnalyzeResponse
+  checklist: RecoveryChecklistItem[]
+}
+
+export function getRecoveryEligibleCases(): RecoveryCaseItem[] {
+  return DEMO_MANDATES.map((m) => {
+    const inv = getMandateInvestigation(m.id)
+    const checklist: RecoveryChecklistItem[] = [
+      {
+        id: `${m.id}_chk_1`,
+        label: 'Mandate & amount baseline record',
+        provenance: 'Synthetic',
+        detail: `${m.merchant} (${m.id}) · ₹${m.amountInr} ${m.frequency.toLowerCase()}`,
+      },
+      {
+        id: `${m.id}_chk_2`,
+        label: 'Shared downstream payee cluster match',
+        provenance: 'Inferred',
+        detail: inv.analysis.reason_codes[0],
+      },
+      {
+        id: `${m.id}_chk_3`,
+        label: 'Counter-evidence & prior settlement check',
+        provenance: 'Synthetic',
+        detail: inv.analysis.counter_evidence[0],
+      },
+      {
+        id: `${m.id}_chk_4`,
+        label: 'Bank UTR verification & NPCI reference',
+        provenance: 'Unavailable',
+        detail: 'Live bank/NPCI UTR lookup is not connected in this prototype.',
+      },
+    ]
+
+    return {
+      caseId: `REC-${m.id.replace('m_', '')}`,
+      mandate: m,
+      analysis: inv.analysis,
+      checklist,
+    }
+  }).filter((item) => item.analysis.recovery_ring_eligible)
 }
