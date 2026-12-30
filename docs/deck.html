@@ -2,165 +2,459 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Mandate Intelligence + Recovery — Showdownn 2027 (PS 3)</title>
 <style>
   @page { size: 1280px 720px; margin: 0; }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: Inter, Segoe UI, Arial, sans-serif; background: #070b14; color: #f8fafc; }
-  .slide {
-    width: 1280px; height: 720px; padding: 48px 56px; position: relative;
-    page-break-after: always; overflow: hidden;
-    background: radial-gradient(circle at 85% 15%, rgba(34,211,238,.14), transparent 45%),
-                radial-gradient(circle at 15% 90%, rgba(251,191,36,.12), transparent 45%), #0b1120;
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
-  .tag { display: inline-block; padding: 6px 12px; border-radius: 999px; font-size: 12px;
-         letter-spacing: .08em; text-transform: uppercase; background: rgba(34,211,238,.14);
-         color: #67e8f9; border: 1px solid rgba(34,211,238,.35); margin-bottom: 18px; }
-  h1 { font-size: 52px; line-height: 1.08; letter-spacing: -0.02em; margin-bottom: 16px; }
-  h2 { font-size: 34px; line-height: 1.15; margin-bottom: 24px; }
-  .sub { font-size: 20px; color: #94a3b8; max-width: 920px; line-height: 1.5; }
-  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
-  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-  .card { background: rgba(15,23,42,.88); border: 1px solid rgba(148,163,184,.2);
-          border-radius: 16px; padding: 22px; }
-  .card h3 { font-size: 18px; color: #38bdf8; margin-bottom: 10px; }
-  .card p, .card li { font-size: 16px; color: #e2e8f0; line-height: 1.48; }
+  body {
+    font-family: "Segoe UI", "Nirmala UI", Arial, sans-serif;
+    background: #070b14;
+    color: #f8fafc;
+  }
+  .slide {
+    width: 1280px;
+    height: 720px;
+    padding: 38px 48px 52px;
+    position: relative;
+    page-break-after: always;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 86% 14%, rgba(34, 211, 238, 0.16), transparent 44%),
+      radial-gradient(circle at 14% 88%, rgba(251, 191, 36, 0.12), transparent 44%),
+      #0b1120;
+  }
+  .tag {
+    display: inline-block;
+    padding: 6px 13px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background: rgba(34, 211, 238, 0.14);
+    color: #67e8f9;
+    border: 1px solid rgba(34, 211, 238, 0.35);
+    margin-bottom: 14px;
+  }
+  h1 {
+    font-size: 54px;
+    line-height: 1.06;
+    letter-spacing: -0.02em;
+    margin-bottom: 16px;
+  }
+  h2 {
+    font-size: 32px;
+    line-height: 1.15;
+    margin-bottom: 18px;
+  }
+  .sub {
+    font-size: 19px;
+    color: #94a3b8;
+    max-width: 960px;
+    line-height: 1.5;
+  }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+  .card {
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 16px;
+    padding: 20px 22px;
+  }
+  .card h3 { font-size: 17px; color: #38bdf8; margin-bottom: 10px; }
+  .card p, .card li { font-size: 15.5px; color: #e2e8f0; line-height: 1.5; }
   .card ul { padding-left: 18px; }
-  .pill { display: inline-block; font-size: 12px; padding: 3px 9px; border-radius: 6px;
-          background: rgba(251,191,36,.16); color: #fcd34d; margin-bottom: 8px; }
-  .arch-img { width: 100%; max-height: 490px; object-fit: contain; background: #050811;
-              border: 1px solid rgba(148,163,184,.25); border-radius: 14px; padding: 12px; }
-  .footer { position: absolute; left: 56px; right: 56px; bottom: 24px; display: flex;
-            justify-content: space-between; font-size: 13px; color: #64748b; }
+  .card li { margin-bottom: 6px; }
+  .pill {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 4px 9px;
+    border-radius: 6px;
+    background: rgba(251, 191, 36, 0.16);
+    color: #fcd34d;
+    margin-bottom: 10px;
+  }
+  .pill-safe { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
+  .pill-risk { background: rgba(244, 63, 94, 0.2); color: #fda4af; }
+  .pill-cyan { background: rgba(34, 211, 238, 0.16); color: #67e8f9; }
+  .arch-frame {
+    width: 100%;
+    height: 520px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #050811;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    border-radius: 14px;
+    padding: 10px;
+    overflow: hidden;
+  }
+  .arch-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+  .ui-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 18px;
+    align-items: stretch;
+  }
+  .shot-box {
+    background: #050811;
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    border-radius: 14px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .shot-box img {
+    width: 100%;
+    height: 365px;
+    object-fit: cover;
+    object-position: top center;
+    border-radius: 8px;
+    border: 1px solid rgba(148, 163, 184, 0.2);
+  }
+  .shot-box-small img {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    object-position: top center;
+    border-radius: 8px;
+    border: 1px solid rgba(148, 163, 184, 0.2);
+  }
+  .shot-cap {
+    font-size: 12.5px;
+    color: #94a3b8;
+    display: flex;
+    justify-content: space-between;
+  }
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 14px;
+  }
+  .stat {
+    background: rgba(30, 41, 59, 0.72);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .stat .num { font-size: 22px; font-weight: 700; color: #38bdf8; }
+  .stat .lbl { font-size: 12.5px; color: #cbd5e1; margin-top: 2px; }
+  .footer {
+    position: absolute;
+    left: 48px;
+    right: 48px;
+    bottom: 18px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    color: #64748b;
+  }
   .accent { color: #fbbf24; }
+  code { font-family: Consolas, monospace; color: #67e8f9; font-size: 14px; }
 </style>
 </head>
 <body>
 
+<!-- SLIDE 1: COVER -->
 <section class="slide">
-  <div class="tag">Showdownn 2027 • Mukti 2027 • NIT Durgapur • Track 1 FinTech (PS 3)</div>
+  <div class="tag">Showdownn 2027 &bull; Mukti 2027 &bull; NIT Durgapur &bull; Track 1 FinTech (PS 3)</div>
   <h1>Mandate Intelligence<br><span class="accent">+ Recovery</span></h1>
-  <p class="sub">An explainable, consent-driven UPI recurring-payment protection &amp; incident-investigation layer built on synthetic and user-imported records.</p>
-  <div class="grid-2" style="margin-top:44px;">
+  <p class="sub">An explainable, consent-driven UPI recurring-payment protection and incident-investigation layer demonstrated on synthetic and user-imported records.</p>
+  <div class="grid-2" style="margin-top:38px;">
     <div class="card">
-      <h3>Team Ownership</h3>
-      <p><strong>Monomoy Dikshit</strong> — Lead, Architecture &amp; Pitch<br>
-         <strong>Samir Kumar Shaw</strong> — ML Detection, Graph &amp; Recovery Ring<br>
-         <strong>Priyam</strong> — FastAPI, Consent Gates &amp; Audit Trail<br>
-         <strong>Sanchayan Saha</strong> — Dashboard &amp; 5 Live Scenarios</p>
+      <h3>Team &amp; Ownership</h3>
+      <p><strong>Sanchayan Saha (Team Leader)</strong> — Dashboard UI &amp; 5 Live Scenarios<br>
+         <strong>Samir Kumar Shaw</strong> — ML Detection, Entity Graph &amp; Recovery Ring<br>
+         <strong>Priyam</strong> — FastAPI Risk API, Consent Gates &amp; Audit Trail<br>
+         <strong>Monomoy Dikshit</strong> — Architecture, Repo Docs, Round 1 PPT &amp; Pitch</p>
     </div>
     <div class="card">
-      <h3>Prototype Guardrails</h3>
-      <p>No live bank/NPCI APIs • No automatic debit blocking • No live fund freezes • No guaranteed fund recovery • Explicit human approval on every escalation.</p>
+      <h3>Core Prototype Guardrails</h3>
+      <ul>
+        <li>Synthetic &amp; user-imported records only (no live bank/NPCI APIs)</li>
+        <li>No automatic debit blocking, bank freezes, or guaranteed recovery</li>
+        <li>Explicit human approval &amp; consent flags on every escalation</li>
+      </ul>
     </div>
   </div>
-  <div class="footer"><span>Recurring-Mandate &amp; Subscription-Trap Firewall</span><span>01 / 10</span></div>
+  <div class="footer"><span>PS 3: Recurring-Mandate &amp; Subscription-Trap Firewall</span><span>01 / 10</span></div>
 </section>
 
+<!-- SLIDE 2: PROBLEM & POSITIONING -->
 <section class="slide">
-  <div class="tag">01 / Problem &amp; Positioning</div>
+  <div class="tag">01 / Problem &amp; NPCI Positioning</div>
   <h2>Why Another Mandate Dashboard Is Not Enough</h2>
   <div class="grid-2">
     <div class="card">
-      <h3>What Users Miss</h3>
+      <h3>The Hidden User Gap</h3>
       <ul>
-        <li>Stealth amount jumps after free trials (e.g., ₹199 → ₹799)</li>
-        <li>Unexpected frequency / cadence spikes and retry loops</li>
-        <li>Linked fraud rings sharing downstream payees or URLs</li>
+        <li>Users authorize UPI AutoPay mandates and miss stealth amount jumps (e.g., Rs. 199 to Rs. 799)</li>
+        <li>Unexpected debit cadence bursts and repeated retry loops go unnoticed</li>
+        <li>Victims lack structured evidence when multiple accounts tie back to a linked fraud ring</li>
       </ul>
     </div>
     <div class="card">
       <h3>Our Differentiation</h3>
       <ul>
-        <li>NPCI MyUPI / UPI Help already handle basic visibility</li>
-        <li>We add <strong>behavioral baselines + anomaly scoring</strong></li>
-        <li>Surfaces uncertainty &amp; counter-evidence before escalation</li>
+        <li>NPCI MyUPI and UPI Help already cover basic mandate listing and lifecycle management</li>
+        <li>We add an <strong>explainable behavioral intelligence layer</strong> on top of mandate history</li>
+        <li>Surfaces reason codes, uncertainty, and benign counter-evidence before escalating</li>
       </ul>
     </div>
   </div>
-  <div class="footer"><span>Showdownn 2027 • PS 3</span><span>02 / 10</span></div>
-</section>
-
-<section class="slide">
-  <div class="tag">02 / System Architecture</div>
-  <h2>Prevent → Investigate → Respond</h2>
-  <img class="arch-img" src="architecture.png" alt="System Architecture" />
-  <div class="footer"><span>docs/architecture.png</span><span>03 / 10</span></div>
-</section>
-
-<section class="slide">
-  <div class="tag">03 / Detection &amp; Restraint</div>
-  <h2>Anomaly ≠ Automatic Fraud</h2>
-  <div class="grid-3">
-    <div class="card"><div class="pill">Signals</div><p>Amount jumps, cadence shifts, changed payee metadata, retry bursts, shared identifiers.</p></div>
-    <div class="card"><div class="pill">Scoring</div><p>Deterministic policy rules + baselines + Isolation Forest + NetworkX entity graph.</p></div>
-    <div class="card"><div class="pill">Restraint</div><p>Confidence score, missing-data flags, and benign counter-evidence on every alert.</p></div>
+  <div class="stat-row" style="margin-top:24px;">
+    <div class="stat"><div class="num">01. Prevent</div><div class="lbl">Learn normal recurring cadence and flag meaningful deviations early.</div></div>
+    <div class="stat"><div class="num">02. Investigate</div><div class="lbl">Correlate shared payees, verify UTRs, and trace synthetic fund flows.</div></div>
+    <div class="stat"><div class="num">03. Respond</div><div class="lbl">Assemble human-approved complaint packets with consent controls.</div></div>
   </div>
-  <div class="footer"><span>Showdownn 2027 • PS 3</span><span>04 / 10</span></div>
+  <div class="footer"><span>Showdownn 2027 &bull; PS 3</span><span>02 / 10</span></div>
 </section>
 
+<!-- SLIDE 3: ARCHITECTURE -->
+<section class="slide" style="padding:26px 36px 48px;">
+  <div class="tag" style="margin-bottom:8px;">02 / System Architecture</div>
+  <h2 style="margin-bottom:10px;">Prevent &nbsp;&gt;&nbsp; Investigate &nbsp;&gt;&nbsp; Respond</h2>
+  <div class="arch-frame">
+    <img class="arch-img" src="architecture.png" alt="Mandate Intelligence System Architecture" />
+  </div>
+  <div class="footer" style="left:36px;right:36px;"><span>Modular Contract: data_ml/ + backend/ + frontend/ + Recovery Ring</span><span>03 / 10</span></div>
+</section>
+
+<!-- SLIDE 4: DETECTION ENGINE -->
 <section class="slide">
-  <div class="tag">04 / Recovery Ring Bridge</div>
-  <h2>Reusing <code>recovery-ring</code> Safely</h2>
+  <div class="tag">03 / Detection &amp; Restraint Engine</div>
+  <h2>An Anomaly Is <span class="accent">Not</span> Automatic Proof of Fraud</h2>
+  <div class="grid-3">
+    <div class="card">
+      <div class="pill">01. Risk Signals</div>
+      <ul>
+        <li>Amount jump vs. historical mandate baseline</li>
+        <li>Frequency &amp; timing cadence shifts</li>
+        <li>Changed payee metadata &amp; retry bursts</li>
+        <li>Shared downstream payee/URL identifiers</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="pill pill-cyan">02. Hybrid Scoring</div>
+      <ul>
+        <li>Deterministic policy rules for clear bounds</li>
+        <li>Statistical mandate cadence baselines</li>
+        <li>Isolation Forest anomaly scoring</li>
+        <li>NetworkX entity graph for cross-case links</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="pill pill-safe">03. False-Positive Restraint</div>
+      <ul>
+        <li>Explicit confidence &amp; missing-data flags</li>
+        <li>Benign counter-evidence shown alongside alerts</li>
+        <li>Alerts act as human review prompts, never auto-blocks</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer"><span>Showdownn 2027 &bull; PS 3</span><span>04 / 10</span></div>
+</section>
+
+<!-- SLIDE 5: RECOVERY RING BRIDGE -->
+<section class="slide">
+  <div class="tag">04 / Recovery Ring Integration</div>
+  <h2>Bridging Prevention Into <code>samirkshaw/recovery-ring</code></h2>
   <div class="grid-2">
-    <div class="card"><h3>Reused Capabilities</h3><p>Multilingual intake, consent switches (<code>trace</code>, <code>share</code>, <code>link</code>), UTR verification, FIFO tracing, recoverability ranking.</p></div>
-    <div class="card"><h3>PS 3 Escalation</h3><p>Confirmed suspicious debits open a scoped case with only consent-authorized mandate &amp; merchant context.</p></div>
+    <div class="card">
+      <h3>Existing Capabilities Reused</h3>
+      <ul>
+        <li>Multilingual incident report intake</li>
+        <li>Granular consent switches: <code>trace</code>, <code>share</code>, <code>link</code></li>
+        <li>UTR verification &amp; FIFO synthetic fund tracing</li>
+        <li>Recoverability ranking &amp; related-case discovery</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>PS 3 Consent-Scoped Bridge</h3>
+      <ul>
+        <li>Triggered only when the user confirms a suspicious recurring debit</li>
+        <li>Transfers minimum consent-authorized mandate &amp; merchant context</li>
+        <li>AI triage agent orchestrates deterministic MCP tools and waits for human approval before sensitive steps</li>
+      </ul>
+    </div>
   </div>
   <div class="footer"><span>github.com/samirkshaw/recovery-ring</span><span>05 / 10</span></div>
 </section>
 
-<section class="slide">
-  <div class="tag">05 / Live Demo Scenarios</div>
-  <h2>Five Scenarios Judges Can Test</h2>
-  <div class="grid-3">
-    <div class="card"><h3>A. Normal</h3><p>₹199/mo steady → No alert.</p></div>
-    <div class="card"><h3>B. Amount Change</h3><p>₹199 → ₹799 → High-priority review.</p></div>
-    <div class="card"><h3>C. Frequency Shift</h3><p>Burst debits → Cadence review.</p></div>
-    <div class="card"><h3>D. Linked Incident</h3><p>Shared payee → Recovery Ring case.</p></div>
-    <div class="card"><h3>E. False Positive</h3><p>Benign merchant → Counter-evidence shown.</p></div>
+<!-- SLIDE 6: WORKING PROTOTYPE UI -->
+<section class="slide" style="padding:30px 44px 48px;">
+  <div class="tag" style="margin-bottom:8px;">05 / Working Prototype Preview (Live UI on feature/dashboard)</div>
+  <h2 style="margin-bottom:14px;">Consumer Protection Dashboard &amp; Explainable Alert Cards</h2>
+  <div class="ui-grid">
+    <div class="shot-box">
+      <img src="dashboard-dark.jpeg" alt="Mandate Intelligence Dark Mode Dashboard" />
+      <div class="shot-cap">
+        <span><strong>Dark Mode Overview</strong> &mdash; 20 synthetic mandates, Risk Distribution &amp; Scenario B inspector</span>
+        <span>Commit fdee2b7</span>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <div class="shot-box shot-box-small">
+        <img src="dashboard-light.jpeg" alt="Mandate Intelligence Light Mode Dashboard" />
+        <div class="shot-cap">
+          <span><strong>Light Mode Theme</strong> &mdash; Light / Dark / System switcher</span>
+          <span>localhost:5173</span>
+        </div>
+      </div>
+      <div class="card" style="padding:16px 18px;">
+        <h3 style="margin-bottom:6px;">What Judges See Live</h3>
+        <ul style="font-size:14px;">
+          <li>Risk Score (0.82) + Confidence (88%) with transparent Reason Codes</li>
+          <li>Benign Counter-Evidence card to prevent false accusations</li>
+          <li>Explicit <strong>Human Approval Required</strong> &amp; Recovery Ring eligibility badges</li>
+        </ul>
+      </div>
+    </div>
   </div>
-  <div class="footer"><span>Showdownn 2027 • PS 3</span><span>06 / 10</span></div>
+  <div class="footer" style="left:44px;right:44px;"><span>Demo data active on React/Vite frontend; wiring to FastAPI POST /analyze next</span><span>06 / 10</span></div>
 </section>
 
+<!-- SLIDE 7: 5 DEMO SCENARIOS -->
 <section class="slide">
-  <div class="tag">06 / Security &amp; Guardrails</div>
-  <h2>Honest Boundaries &amp; Hardening</h2>
+  <div class="tag">06 / Five Testable Judge Scenarios (A to E)</div>
+  <h2>Proving Both Detection Power &amp; Restraint</h2>
+  <div class="grid-5" style="margin-top:16px;">
+    <div class="card" style="padding:18px 16px;">
+      <div class="pill pill-safe">A. Normal</div>
+      <h3>Steady Mandate</h3>
+      <p>Rs. 199 monthly debit, consistent merchant and interval.</p>
+      <p style="margin-top:14px;color:#6ee7b7;"><strong>Output:</strong> No alert / Safe status.</p>
+    </div>
+    <div class="card" style="padding:18px 16px;">
+      <div class="pill pill-risk">B. Amount Jump</div>
+      <h3>+301% Spike</h3>
+      <p>History Rs. 199; new debit Rs. 799 on StreamX Media.</p>
+      <p style="margin-top:14px;color:#fda4af;"><strong>Output:</strong> High-priority human review.</p>
+    </div>
+    <div class="card" style="padding:18px 16px;">
+      <div class="pill">C. Cadence Shift</div>
+      <h3>Burst Debits</h3>
+      <p>Monthly baseline interrupted by rapid repeat debits.</p>
+      <p style="margin-top:14px;color:#fcd34d;"><strong>Output:</strong> Velocity / cadence review.</p>
+    </div>
+    <div class="card" style="padding:18px 16px;">
+      <div class="pill pill-risk">D. Linked Ring</div>
+      <h3>Shared Payee</h3>
+      <p>Multiple synthetic victims share downstream account/URL.</p>
+      <p style="margin-top:14px;color:#fda4af;"><strong>Output:</strong> Recovery Ring escalation.</p>
+    </div>
+    <div class="card" style="padding:18px 16px;">
+      <div class="pill pill-cyan">E. Restraint</div>
+      <h3>Benign Look-Alike</h3>
+      <p>Legitimate merchant with many unrelated small payers.</p>
+      <p style="margin-top:14px;color:#67e8f9;"><strong>Output:</strong> Counter-evidence shown; no accusation.</p>
+    </div>
+  </div>
+  <div class="footer"><span>Showdownn 2027 &bull; PS 3</span><span>07 / 10</span></div>
+</section>
+
+<!-- SLIDE 8: SECURITY & GUARDRAILS -->
+<section class="slide">
+  <div class="tag">07 / Security, Consent &amp; Honest Boundaries</div>
+  <h2>Built Around Consent, Verification &amp; Auditability</h2>
   <div class="grid-2">
-    <div class="card"><h3>Non-Goals</h3><p>No live bank/NPCI integration, no auto-cancel, no bank freezes, no guaranteed recovery.</p></div>
-    <div class="card"><h3>Controls</h3><p>Server-side auth, approval tokens (no client hints), RBAC, immutable audit log.</p></div>
+    <div class="card">
+      <h3>Explicit Hackathon Non-Goals</h3>
+      <ul>
+        <li>No assumed direct bank or NPCI production API access</li>
+        <li>No automatic payment cancellation or debit blocking</li>
+        <li>No live bank account freezes or legal conclusions</li>
+        <li>No guaranteed fund recovery claims</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Security &amp; Governance Controls</h3>
+      <ul>
+        <li>Server-side authentication and RBAC (no unauthenticated admin endpoints)</li>
+        <li>Server-verified approval tokens replacing client-side hints</li>
+        <li>Consent enforcement on <code>trace</code>, <code>share</code>, and <code>link</code> scopes</li>
+        <li>Immutable audit trail of every alert, evidence packet, and human decision</li>
+      </ul>
+    </div>
   </div>
-  <div class="footer"><span>Showdownn 2027 • PS 3</span><span>07 / 10</span></div>
+  <div class="footer"><span>Showdownn 2027 &bull; PS 3</span><span>08 / 10</span></div>
 </section>
 
+<!-- SLIDE 9: EVALUATION & STACK -->
 <section class="slide">
-  <div class="tag">07 / Evaluation Plan</div>
-  <h2>How We Prove It Works</h2>
+  <div class="tag">08 / Evaluation Plan &amp; Tech Stack</div>
+  <h2>Measurable Results &amp; Clean Parallel Architecture</h2>
   <div class="grid-3">
-    <div class="card"><h3>Detection</h3><p>Precision/recall on planted anomalies, benign FPR, detection delay.</p></div>
-    <div class="card"><h3>Investigation</h3><p>UTR pass/fail, FIFO trace consistency, related-case precision.</p></div>
-    <div class="card"><h3>Product</h3><p>Consent enforcement tests, evidence-packet time, demo reliability.</p></div>
+    <div class="card">
+      <h3>Detection Metrics</h3>
+      <p>Precision &amp; recall on planted synthetic anomalies, benign merchant false-positive rate, and alert latency.</p>
+    </div>
+    <div class="card">
+      <h3>Investigation Metrics</h3>
+      <p>UTR pass/fail checks, FIFO synthetic ledger consistency, related-case precision, zero invented balances.</p>
+    </div>
+    <div class="card">
+      <h3>Product Metrics</h3>
+      <p>Consent enforcement tests, audit completeness, and end-to-end evidence packet assembly speed.</p>
+    </div>
   </div>
-  <div class="footer"><span>Showdownn 2027 • PS 3</span><span>08 / 10</span></div>
+  <div class="grid-2" style="margin-top:18px;">
+    <div class="card" style="padding:16px 20px;">
+      <h3>Core Stack</h3>
+      <p><strong>ML &amp; Graph:</strong> Python, Pandas, scikit-learn, NetworkX &nbsp;|&nbsp; <strong>API &amp; Storage:</strong> FastAPI, SQLite/PostgreSQL &nbsp;|&nbsp; <strong>UI &amp; Agent:</strong> React/Vite, Node.js + MCP</p>
+    </div>
+    <div class="card" style="padding:16px 20px;">
+      <h3>Frozen Contract (<code>contract.md</code>)</h3>
+      <p><code>POST /analyze</code> &amp; <code>GET /health</code> on port 8000 (CORS 5173) decoupling <code>data_ml/</code>, <code>backend/</code>, and <code>frontend/</code>.</p>
+    </div>
+  </div>
+  <div class="footer"><span>github.com/MONOMOY29/flashshield-bnpl</span><span>09 / 10</span></div>
 </section>
 
+<!-- SLIDE 10: 1-MINUTE PITCH -->
 <section class="slide">
-  <div class="tag">08 / Stack &amp; Ownership</div>
-  <h2>Parallel Repo Boundaries</h2>
+  <div class="tag">09 / 1-Minute Pitch &amp; Road to NIT Durgapur</div>
+  <h2>Explainable Protection. Human-Approved Action.</h2>
+  <div class="card" style="margin-bottom:22px;border-color:rgba(34,211,238,0.45);">
+    <p style="font-size:22px;line-height:1.5;color:#f8fafc;">&ldquo;Most payment apps only let users view or cancel mandates. <strong>Mandate Intelligence + Recovery</strong> goes further: it learns recurring-payment baselines, explains anomalous deviations with benign counter-evidence, and bridges confirmed incidents into a consent-aware, human-approved Recovery Ring investigation workflow.&rdquo;</p>
+  </div>
   <div class="grid-2">
-    <div class="card"><h3>data_ml/ &amp; backend/</h3><p>Python, Pandas, scikit-learn, NetworkX, FastAPI, SQLite/PostgreSQL, MCP bridge.</p></div>
-    <div class="card"><h3>frontend/ &amp; docs/</h3><p>React/Vite dashboard, Scenarios A–E, contract.md, architecture &amp; pitch.</p></div>
+    <div class="card">
+      <h3>Completed Ahead of Jan 5 Deadline</h3>
+      <ul>
+        <li>Frozen multi-team API contract &amp; system architecture</li>
+        <li>Working React/Vite dashboard (Dark &amp; Light) with Scenarios A to E</li>
+        <li>Reusable <code>recovery-ring</code> investigation toolkit ready to bridge</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Next Integration Milestones</h3>
+      <ul>
+        <li>Connect FastAPI <code>POST /analyze</code> to Samir's <code>score_mandate_event()</code></li>
+        <li>Run labelled synthetic benchmark suite &amp; publish measured scores</li>
+        <li>Full end-to-end demo rehearsal for NIT Durgapur offline sprint</li>
+      </ul>
+    </div>
   </div>
-  <div class="footer"><span>flashshield-bnpl</span><span>09 / 10</span></div>
-</section>
-
-<section class="slide">
-  <div class="tag">09 / 1-Minute Pitch</div>
-  <h2>Deadline: 05 Jan 2027, 05:00 PM IST</h2>
-  <div class="card" style="margin-bottom:22px;">
-    <p style="font-size:22px;">“Most tools only list mandates. We analyze recurring-payment behavior, surface uncertainty and counter-evidence, and bridge confirmed incidents into a consent-aware, human-approved investigation workflow.”</p>
-  </div>
-  <div class="card"><h3>Next Before Submission</h3><p>Swap in Sanchayan's live dashboard screenshots once pushed, verify all links, and upload PDF to Unstop.</p></div>
-  <div class="footer"><span>Showdownn 2027 • NIT Durgapur</span><span>10 / 10</span></div>
+  <div class="footer"><span>Unstop Idea Submission Deadline: 05 Jan 2027, 05:00 PM IST</span><span>10 / 10</span></div>
 </section>
 
 </body>
