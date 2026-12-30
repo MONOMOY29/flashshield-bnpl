@@ -1,39 +1,46 @@
-# FlashShield BNPL — System Architecture (Showdownn 2027)
+# Mandate Intelligence + Recovery — System Architecture (Showdownn 2027, PS 3)
 
 ```mermaid
 flowchart LR
     subgraph Client["Frontend (Sanchayan — frontend/)"]
-        UI["React Simulator & Risk Command Center"]
+        UI["Consumer Dashboard, Mandate Timeline, Alert Cards & Approval Queue"]
     end
 
-    subgraph API["Backend API (Priyam — backend/)"]
-        GW["FastAPI Gateway (POST /check, GET /health)"]
-        LOCK["Idempotency & Anti-Stacking Lock"]
-        POLICY["Hard Policy Gate (DTI, Max Loans, Overdue)"]
-        COUNTER["Smart Counter-Offer Engine (Co-Pay / 24h Cool-Off)"]
-        KFS["RBI Key Fact Statement (KFS) Generator"]
-        DB[(SQLite / Postgres)]
+    subgraph API["Backend & Guardrails (Priyam — backend/)"]
+        GW["FastAPI Risk API (POST /analyze, GET /health)"]
+        CONSENT["Consent Gate (trace / share / link)"]
+        AUTH["Server-Side Auth, Approval Tokens & Audit Log"]
+        DB[(SQLite / PostgreSQL)]
     end
 
-    subgraph ML["AI & Scoring (Samir — data_ml/)"]
-        SYN["Synthetic Indian Borrower Data"]
-        LGBM["LightGBM Default Scorer + SHAP"]
+    subgraph ML["Detection & Graph (Samir — data_ml/)"]
+        SYN["Synthetic Mandate & Debit Registry"]
+        BASE["Behavioral Baseline & Policy Rules"]
+        ISO["Isolation Forest + Counter-Evidence"]
+        GRAPH["Entity Graph (NetworkX)"]
     end
 
-    UI -->|"JSON + Idempotency Key"| GW
-    GW --> LOCK
-    LOCK <--> DB
-    GW --> POLICY
-    POLICY --> LGBM
-    SYN -.->|"Offline Training"| LGBM
-    LGBM -->|"risk_score + reasons"| COUNTER
-    COUNTER --> KFS
-    KFS --> DB
-    COUNTER -->|"200 OK Decision"| UI
-    GW -.->|"Failure / Timeout"| ERR["503 Fail-Closed"]
+    subgraph REC["Recovery Ring Bridge (samirkshaw/recovery-ring)"]
+        AGENT["AI Triage Agent (MCP Tools — Human Approved)"]
+        TRACE["UTR Verification, FIFO Trace & Complaint Packet"]
+    end
+
+    UI -->|"Mandate Event + Consent"| GW
+    GW --> CONSENT
+    CONSENT --> BASE
+    BASE --> ISO
+    ISO --> GRAPH
+    SYN -.->|"Offline Calibration"| BASE
+    GRAPH -->|"risk_score, reasons, counter-evidence"| GW
+    GW --> AUTH
+    AUTH <--> DB
+    GW -->|"200 OK Review Prompt"| UI
+    UI -->|"Explicit Human Approval"| AGENT
+    AGENT --> TRACE
+    TRACE --> DB
 ```
 
-## Fail-Closed & Data-Flow Rules
-- Every checkout request carries an `idempotency_key` so parallel tabs cannot stack BNPL limits.
-- Deterministic policy and velocity checks run before ML scoring; any lock, DB, or scoring error returns HTTP `503` (never silently approves).
-- Counter-offers convert borderline/over-leveraged carts into **UPI + BNPL co-pay splits** or a **24-hour price-lock cool-off**, paired with a KFS summary.
+## Core Guardrails
+- **Review, Not Auto-Block:** Alerts surface evidence, uncertainty, and benign counter-evidence; no automatic debit cancellation, bank freeze, or guaranteed fund recovery is claimed[cite: 8, 11, 12, 14, 21].
+- **Consent-Scoped Escalation:** Recovery Ring case creation only carries the minimum mandate/incident context authorized by the user's consent flags[cite: 13, 14].
+- **Server-Side Accountability:** Approval tokens and audit entries are persisted in `backend/` rather than trusted from client hints[cite: 17, 21].
