@@ -1,62 +1,60 @@
-# FlashShield BNPL — Shared System Contract (Showdownn 2027)
+# Mandate Intelligence + Recovery — Shared System Contract (Showdownn 2027, PS 3)
 
 ## 1. Repository Ownership & Folder Boundaries
-Each teammate only edits files inside their assigned directory (except `README.md` updates by Monomoy):
-- `data_ml/` — **Samir:** Synthetic Indian borrower/transaction datasets, feature engineering, LightGBM default scorer, SHAP explainer, and counter-offer threshold optimizer.
-- `backend/` — **Priyam:** FastAPI underwriting service, atomic anti-stacking concurrency locks, policy gates, RBI Key Fact Statement (KFS) generator, database persistence, and burst load tests.
-- `frontend/` — **Sanchayan:** React/Vite dual-mode dashboard (Live Flash-Sale Checkout Simulator + Surge & Portfolio Risk Command Center).
-- `docs/` — **Monomoy (Lead):** System architecture diagrams, Round 1 Unstop PPT (`due 05 Jan 2027, 05:00 PM IST`), and final stage pitch script.
+Each teammate only edits files inside their assigned directory (except root docs maintained by Monomoy):
+- `data_ml/` — **Samir:** Synthetic mandate/transaction streams, baseline behavior profiler, rules + Isolation Forest anomaly scorer, entity graph (`NetworkX`), and bridge to `samirkshaw/recovery-ring` MCP tools[cite: 12, 13, 17, 23].
+- `backend/` — **Priyam:** FastAPI risk API (`POST /analyze`, `GET /health`), SQLite/PostgreSQL persistence, consent switches (`trace` / `share` / `link`), server-side auth/approval tokens, and audit trail[cite: 14, 17, 21].
+- `frontend/` — **Sanchayan:** React/Vite consumer protection dashboard, mandate timeline, explainable alert cards (evidence + uncertainty + counter-evidence), human-approval queue, and live demo scenarios A–E[cite: 12, 16, 17].
+- `docs/` — **Monomoy (Lead):** System architecture diagrams, Round 1 Unstop PPT (`due 05 Jan 2027, 05:00 PM IST`), and final 1-minute stage pitch[cite: 1, 17, 22].
 
 ## 2. Shared API Contract (`backend/` <-> `frontend/`)
 - **Base URL (Local):** `http://localhost:8000`
 - **Health Check:** `GET /health` → `{"status": "ok"}`
 
-### Primary Underwriting Endpoint: `POST /check`
+### Primary Mandate & Debit Risk Endpoint: `POST /analyze`
 **Request JSON:**
 ```json
 {
   "user_id": "u_101",
-  "cart_amount": 18000,
-  "tenure_months": 3,
-  "merchant_category": "electronics",
-  "timestamp": "2027-01-03T23:45:00Z",
-  "idempotency_key": "550e8400-e29b-41d4-a716-446655440000"
+  "mandate_id": "m_501",
+  "merchant_id": "merch_streamx",
+  "amount_inr": 799,
+  "timestamp": "2027-01-03T18:30:00Z",
+  "consent": {
+    "trace": true,
+    "share": false,
+    "link": true
+  }
 }
 ```
 
 **Response JSON (`200 OK`):**
 ```json
 {
-  "decision": "counter_offer",
-  "risk_score": 0.64,
-  "max_bnpl_amount": 10000,
-  "co_pay_upi_amount": 8000,
-  "cool_off_hours": 0,
-  "reasons": [
-    "Active BNPL utilization exceeds 45% of verified monthly inflow",
-    "Late-night high-ticket electronics impulse signal detected",
-    "Co-pay split preserves safe Debt-to-Income cap (<30%)"
+  "alert_level": "high_review",
+  "risk_score": 0.82,
+  "confidence": 0.88,
+  "reason_codes": [
+    "Amount jump: ₹799 debit vs ₹199 historical mandate baseline (+301%)",
+    "Shared downstream payee identifier linked to 3 synthetic complaints"
   ],
-  "kfs_summary": {
-    "principal_inr": 10000,
-    "apr_percent": 14.0,
-    "tenure_months": 3,
-    "total_payable_inr": 10234,
-    "look_up_window_hours": 72
-  },
-  "latency_ms": 18.4
+  "counter_evidence": [
+    "Merchant active for >180 days with 42 unrelated small-value payers"
+  ],
+  "suggested_action": "Review mandate and prepare human-approved Recovery Ring evidence packet",
+  "requires_human_approval": true,
+  "recovery_ring_eligible": true
 }
 ```
-- **Valid `decision` values:** `"approve"` | `"counter_offer"` | `"cool_off"` | `"decline"`
-- **Fail-Closed Rule:** If scoring, locking, or DB lookup fails, return HTTP `503` (never silently default to `"approve"`).
+- **Valid `alert_level` values:** `"normal"` | `"review"` | `"high_review"`
+- **Guardrail Rule:** Never claim automatic bank debit blocking, live fund freezes, or guaranteed recovery; irreversible escalations always require explicit human approval (`requires_human_approval: true`)[cite: 8, 14, 21].
 
-## 3. ML Interface Contract (`data_ml/` -> `backend/`)
-`data_ml/predict.py` must expose:
+## 3. ML & Recovery Interface Contract (`data_ml/` -> `backend/`)
+`data_ml/detect.py` must expose:
 ```python
-def score_application(features: dict) -> dict:
-    # Returns: {"risk_score": float (0.0-1.0), "top_reasons": list[str]}
+def score_mandate_event(event: dict, history: list[dict]) -> dict:
+    # Returns: {"alert_level": str, "risk_score": float, "confidence": float, "reason_codes": list[str], "counter_evidence": list[str]}
 ```
-- **Label convention:** `0` = safe / low default risk, `1` = high default risk / BNPL stacking.
 
 ## 4. Two-Way Sync Rules
 - Never push directly to another teammate's folder without an explicit PR review or `@mention` in the group chat.
