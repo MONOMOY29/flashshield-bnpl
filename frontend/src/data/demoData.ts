@@ -1,4 +1,9 @@
-import type { ActivityEvent, DemoMandate, DemoScenario } from '../types/mandate'
+import type {
+  ActivityEvent,
+  AnalyzeResponse,
+  DemoMandate,
+  DemoScenario,
+} from '../types/mandate'
 
 export const DEMO_MANDATES: DemoMandate[] = [
   {
@@ -479,3 +484,199 @@ export const DEMO_SCENARIOS: DemoScenario[] = [
     },
   },
 ]
+
+export interface DebitHistoryEntry {
+  id: string
+  date: string
+  amountInr: number
+  status: 'Settled' | 'Flagged for Review'
+  note: string
+}
+
+const MONTHS = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+] as const
+
+function parseDemoDate(dateStr: string): Date {
+  const [dayStr, monthStr, yearStr] = dateStr.split(' ')
+  const day = Number(dayStr)
+  const monthIdx = MONTHS.indexOf(monthStr as (typeof MONTHS)[number])
+  const year = Number(yearStr)
+  return new Date(Date.UTC(year, monthIdx >= 0 ? monthIdx : 0, day || 1))
+}
+
+function formatDemoDate(date: Date): string {
+  const day = String(date.getUTCDate()).padStart(2, '0')
+  const month = MONTHS[date.getUTCMonth()]
+  const year = date.getUTCFullYear()
+  return `${day} ${month} ${year}`
+}
+
+function stepDateBack(
+  baseDateStr: string,
+  frequency: DemoMandate['frequency'],
+  cyclesBack: number,
+): string {
+  const base = parseDemoDate(baseDateStr)
+  if (frequency === 'Weekly') {
+    const shifted = new Date(base.getTime())
+    shifted.setUTCDate(shifted.getUTCDate() - 7 * cyclesBack)
+    return formatDemoDate(shifted)
+  }
+
+  const monthsBack = frequency === 'Quarterly' ? 3 * cyclesBack : cyclesBack
+  const targetYear = base.getUTCFullYear()
+  const targetMonth = base.getUTCMonth() - monthsBack
+  const lastDayOfTargetMonth = new Date(
+    Date.UTC(targetYear, targetMonth + 1, 0),
+  ).getUTCDate()
+  const clampedDay = Math.min(base.getUTCDate(), lastDayOfTargetMonth)
+  return formatDemoDate(new Date(Date.UTC(targetYear, targetMonth, clampedDay)))
+}
+
+export function getMandateDebitHistory(mandate: DemoMandate): DebitHistoryEntry[] {
+  const hasAmountChange = mandate.amountInr !== mandate.baselineInr
+  const isBurstScenario = mandate.id === 'm_503'
+  const prevCycle1 = stepDateBack(mandate.previousDebit, mandate.frequency, 1)
+  const prevCycle2 = stepDateBack(mandate.previousDebit, mandate.frequency, 2)
+
+  const entries: DebitHistoryEntry[] = [
+    {
+      id: `${mandate.id}_d1`,
+      date: mandate.previousDebit,
+      amountInr: mandate.amountInr,
+      status: mandate.alertLevel === 'normal' ? 'Settled' : 'Flagged for Review',
+      note: hasAmountChange
+        ? `Amount changed from ₹${mandate.baselineInr} baseline to ₹${mandate.amountInr}`
+        : isBurstScenario
+          ? 'Off-schedule burst debit attempt within 48h window'
+          : `Matched ₹${mandate.baselineInr} ${mandate.frequency.toLowerCase()} baseline`,
+    },
+    {
+      id: `${mandate.id}_d2`,
+      date: prevCycle1,
+      amountInr: mandate.baselineInr,
+      status: 'Settled',
+      note: `Routine ${mandate.frequency.toLowerCase()} debit at ₹${mandate.baselineInr} baseline`,
+    },
+    {
+      id: `${mandate.id}_d3`,
+      date: prevCycle2,
+      amountInr: mandate.baselineInr,
+      status: 'Settled',
+      note: `Routine ${mandate.frequency.toLowerCase()} debit at ₹${mandate.baselineInr} baseline`,
+    },
+  ]
+
+  return entries
+}
+
+export interface MandateInvestigationData {
+  mandate: DemoMandate
+  scenario?: DemoScenario
+  analysis: AnalyzeResponse
+  detectionCategory: string
+  missingData: string[]
+}
+
+export function getMandateInvestigation(
+  mandateId?: string | null,
+  scenarioId?: string | null,
+): MandateInvestigationData {
+  const matchedScenario = scenarioId
+    ? DEMO_SCENARIOS.find((s) => s.id === scenarioId)
+    : mandateId
+      ? DEMO_SCENARIOS.find((s) => s.mandateId === mandateId)
+      : undefined
+
+  const targetMandateId = matchedScenario?.mandateId ?? mandateId ?? 'm_501'
+  const mandate =
+    DEMO_MANDATES.find((m) => m.id === targetMandateId) ?? DEMO_MANDATES[0]
+
+  const scenarioForMandate =
+    matchedScenario ?? DEMO_SCENARIOS.find((s) => s.mandateId === mandate.id)
+
+  if (scenarioForMandate) {
+    const categoryMap: Record<DemoScenario['id'], string> = {
+      A: 'Baseline Match',
+      B: 'Amount Deviation',
+      C: 'Cadence / Frequency Shift',
+      D: 'Entity / Payee Linkage',
+      E: 'Informational Review (Benign Counter-Evidence)',
+    }
+
+    return {
+      mandate,
+      scenario: scenarioForMandate,
+      analysis: scenarioForMandate.analysis,
+      detectionCategory: categoryMap[scenarioForMandate.id],
+      missingData: [
+        'Live NPCI/bank mandate registry and real-time UTR settlement logs are unavailable in this prototype.',
+        'Merchant KYC registration and external dispute feed are represented with synthetic DEMO DATA.',
+      ],
+    }
+  }
+
+  const diffPct =
+    mandate.baselineInr > 0
+      ? Math.round(((mandate.amountInr - mandate.baselineInr) / mandate.baselineInr) * 100)
+      : 0
+
+  const analysis: AnalyzeResponse =
+    mandate.alertLevel === 'normal'
+      ? {
+          alert_level: 'normal',
+          risk_score: 0.1,
+          confidence: 0.92,
+          reason_codes: [
+            `Debit of ₹${mandate.amountInr} matches established ₹${mandate.baselineInr} ${mandate.frequency.toLowerCase()} baseline`,
+          ],
+          counter_evidence: [
+            `Mandate active for ${mandate.mandateAgeDays} days with consistent debit history`,
+          ],
+          suggested_action: 'No review required; continue routine baseline monitoring',
+          requires_human_approval: false,
+          recovery_ring_eligible: false,
+        }
+      : {
+          alert_level: mandate.alertLevel,
+          risk_score: mandate.alertLevel === 'high_review' ? 0.76 : 0.42,
+          confidence: 0.8,
+          reason_codes: [
+            diffPct !== 0
+              ? `Amount deviation: ₹${mandate.amountInr} vs ₹${mandate.baselineInr} baseline (${diffPct > 0 ? '+' : ''}${diffPct}%)`
+              : `Review flag raised on ${mandate.frequency.toLowerCase()} mandate`,
+          ],
+          counter_evidence: [
+            `Mandate active for ${mandate.mandateAgeDays} days in synthetic registry`,
+          ],
+          suggested_action:
+            mandate.alertLevel === 'high_review'
+              ? 'Review mandate details with user before taking any escalation step'
+              : 'Keep under informational observation; no automatic action taken',
+          requires_human_approval: mandate.alertLevel === 'high_review',
+          recovery_ring_eligible: false,
+        }
+
+  return {
+    mandate,
+    analysis,
+    detectionCategory:
+      mandate.alertLevel === 'normal' ? 'Baseline Match' : 'Amount / Pattern Review',
+    missingData: [
+      'Live NPCI/bank mandate registry and real-time UTR settlement logs are unavailable in this prototype.',
+      'Merchant KYC registration and external dispute feed are represented with synthetic DEMO DATA.',
+    ],
+  }
+}

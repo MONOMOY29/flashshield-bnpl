@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useState, type FormEvent } from 'react'
 import { Bell, ChevronDown, Menu, Monitor, Moon, Search, Sun } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
 import { useTheme } from '../../context/ThemeProvider'
 import type { ThemePreference } from '../../types/theme'
 
@@ -14,10 +15,22 @@ const THEME_OPTIONS: { value: ThemePreference; label: string; icon: typeof Sun }
 ]
 
 export function TopNavbar({ onOpenMobileMenu }: TopNavbarProps) {
+  const navigate = useNavigate()
   const { preference, setPreference } = useTheme()
+  const [searchQuery, setSearchQuery] = useState('')
   const [activeMenu, setActiveMenu] = useState<'notifications' | 'profile' | null>(
     null,
   )
+
+  const handleSearchSubmit = (event: FormEvent) => {
+    event.preventDefault()
+    const trimmed = searchQuery.trim()
+    if (!trimmed) {
+      navigate('/mandates')
+      return
+    }
+    navigate(`/mandates?q=${encodeURIComponent(trimmed)}`)
+  }
 
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-border-subtle bg-bg-canvas/90 px-4 backdrop-blur-md sm:px-6">
@@ -32,18 +45,20 @@ export function TopNavbar({ onOpenMobileMenu }: TopNavbarProps) {
           <Menu className="h-5 w-5" />
         </button>
 
-        <div className="relative flex-1 max-w-md">
+        <form onSubmit={handleSearchSubmit} className="relative flex-1 max-w-md">
           <Search
             aria-hidden="true"
             className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-text-secondary"
           />
           <input
             type="search"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
             aria-label="Search mandate, merchant or transaction"
-            placeholder="Search mandate, merchant or transaction..."
+            placeholder="Search mandate or merchant (press Enter)..."
             className="h-10 w-full rounded-xl border border-border-subtle bg-bg-card pl-10 pr-4 text-sm text-text-primary placeholder:text-text-secondary focus:border-accent-primary focus:outline-none transition-colors"
           />
-        </div>
+        </form>
       </div>
 
       {/* Right: Theme Switcher, Notifications, Profile */}

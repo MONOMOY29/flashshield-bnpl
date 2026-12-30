@@ -41,7 +41,7 @@ export function ActivityTimeline({ events }: ActivityTimelineProps) {
           <button
             key={event.id}
             type="button"
-            onClick={() => navigate('/investigation')}
+            onClick={() => navigate(`/investigation?mandate=${event.mandateId}`)}
             className="flex w-full items-start justify-between gap-3 rounded-xl border border-border-subtle bg-bg-secondary/50 px-3 py-2 text-left transition-colors hover:bg-bg-secondary"
           >
             <div className="flex items-start gap-2.5 min-w-0">
