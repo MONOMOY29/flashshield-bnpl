@@ -2,13 +2,14 @@
 
 ## 1. Repository Ownership & Folder Boundaries
 Each teammate only edits files inside their assigned directory (except root docs maintained by Monomoy):
-- `data_ml/` — **Samir:** Synthetic mandate/transaction streams, baseline behavior profiler, rules + Isolation Forest anomaly scorer, entity graph (`NetworkX`), and bridge to `samirkshaw/recovery-ring` MCP tools[cite: 12, 13, 17, 23].
-- `backend/` — **Priyam:** FastAPI risk API (`POST /analyze`, `GET /health`), SQLite/PostgreSQL persistence, consent switches (`trace` / `share` / `link`), server-side auth/approval tokens, and audit trail[cite: 14, 17, 21].
-- `frontend/` — **Sanchayan:** React/Vite consumer protection dashboard, mandate timeline, explainable alert cards (evidence + uncertainty + counter-evidence), human-approval queue, and live demo scenarios A–E[cite: 12, 16, 17].
-- `docs/` — **Monomoy (Lead):** System architecture diagrams, Round 1 Unstop PPT (`due 05 Jan 2027, 05:00 PM IST`), and final 1-minute stage pitch[cite: 1, 17, 22].
+- `frontend/` — **Sanchayan Saha (Team Leader):** React/Vite consumer protection dashboard (`http://localhost:5173`), mandate timeline, explainable alert cards (evidence + uncertainty + counter-evidence), human-approval queue, and live demo scenarios A–E.
+- `data_ml/` — **Samir Kumar Shaw:** Synthetic mandate/transaction streams, baseline behavior profiler, rules + Isolation Forest anomaly scorer, entity graph (`NetworkX`), and bridge to `samirkshaw/recovery-ring` MCP tools.
+- `backend/` — **Priyam:** FastAPI risk API (`POST /analyze`, `GET /health` on `http://localhost:8000`), CORS enabled for `http://localhost:5173`, SQLite/PostgreSQL persistence, consent switches (`trace` / `share` / `link`), server-side auth/approval tokens, and audit trail.
+- `docs/` — **Monomoy Dikshit:** System architecture diagrams, Round 1 Unstop PPT (`due 05 Jan 2027, 05:00 PM IST`), and final 1-minute stage pitch.
 
 ## 2. Shared API Contract (`backend/` <-> `frontend/`)
-- **Base URL (Local):** `http://localhost:8000`
+- **Backend Base URL (Local):** `http://localhost:8000`
+- **Frontend Dev Origin (CORS):** `http://localhost:5173`
 - **Health Check:** `GET /health` → `{"status": "ok"}`
 
 ### Primary Mandate & Debit Risk Endpoint: `POST /analyze`
@@ -47,7 +48,7 @@ Each teammate only edits files inside their assigned directory (except root docs
 }
 ```
 - **Valid `alert_level` values:** `"normal"` | `"review"` | `"high_review"`
-- **Guardrail Rule:** Never claim automatic bank debit blocking, live fund freezes, or guaranteed recovery; irreversible escalations always require explicit human approval (`requires_human_approval: true`)[cite: 8, 14, 21].
+- **Guardrail Rule:** Never claim automatic bank debit blocking, live fund freezes, or guaranteed recovery; irreversible escalations always require explicit human approval (`requires_human_approval: true`).
 
 ## 3. ML & Recovery Interface Contract (`data_ml/` -> `backend/`)
 `data_ml/detect.py` must expose:
