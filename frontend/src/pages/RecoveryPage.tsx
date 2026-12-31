@@ -7,7 +7,9 @@ import {
   Square,
 } from 'lucide-react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
+import { ConsentBlockedNotice } from '../components/common/ConsentBlockedNotice'
 import { RiskBadge } from '../components/common/RiskBadge'
+import { useConsent } from '../context/ConsentProvider'
 import {
   getRecoveryEligibleCases,
   type RecoveryChecklistItem,
@@ -22,6 +24,7 @@ const PROVENANCE_COLOR: Record<RecoveryChecklistItem['provenance'], string> = {
 
 export function RecoveryPage() {
   const navigate = useNavigate()
+  const { consent } = useConsent()
   const [searchParams] = useSearchParams()
   const eligibleCases = useMemo(() => getRecoveryEligibleCases(), [])
 
@@ -73,7 +76,9 @@ export function RecoveryPage() {
         </p>
       </section>
 
-      {selectedCase ? (
+      {!consent.link ? (
+        <ConsentBlockedNotice message="Linked-payee correlation (link) is turned off. Linked Recovery Ring cases are hidden." />
+      ) : selectedCase ? (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
           {/* Case Summary */}
           <section className="lg:col-span-5 rounded-[var(--radius-panel)] border border-border-subtle bg-bg-card p-4 sm:p-5 shadow-[var(--shadow-panel)] space-y-4 self-start">
@@ -201,24 +206,35 @@ export function RecoveryPage() {
               })}
             </ul>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-              <button
-                type="button"
-                onClick={() =>
-                  setPacketNotice(
-                    `Demo evidence summary prepared locally for ${selectedCase.caseId} (${selectedCase.mandate.merchant}). Live Recovery Ring submission is unavailable in this prototype.`,
-                  )
-                }
-                className="rounded-xl bg-accent-primary px-4 py-2 text-xs font-semibold text-text-on-accent transition-opacity hover:opacity-90"
-              >
-                Prepare Demo Evidence Packet
-              </button>
-
-              {packetNotice && (
-                <p className="text-xs font-medium text-text-secondary">
-                  {packetNotice}
-                </p>
+            <div className="space-y-3 pt-1">
+              {!consent.share && (
+                <ConsentBlockedNotice message="Sharing consent (share) is turned off. Enable it in Settings to prepare a demo evidence packet." />
               )}
+
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <button
+                  type="button"
+                  disabled={!consent.share}
+                  onClick={() =>
+                    setPacketNotice(
+                      `Demo evidence summary prepared locally for ${selectedCase.caseId} (${selectedCase.mandate.merchant}). Live Recovery Ring submission is unavailable in this prototype.`,
+                    )
+                  }
+                  className={`rounded-xl bg-accent-primary px-4 py-2 text-xs font-semibold text-text-on-accent transition-opacity ${
+                    consent.share
+                      ? 'hover:opacity-90'
+                      : 'opacity-50 cursor-not-allowed'
+                  }`}
+                >
+                  Prepare Demo Evidence Packet
+                </button>
+
+                {packetNotice && (
+                  <p className="text-xs font-medium text-text-secondary">
+                    {packetNotice}
+                  </p>
+                )}
+              </div>
             </div>
           </section>
         </div>

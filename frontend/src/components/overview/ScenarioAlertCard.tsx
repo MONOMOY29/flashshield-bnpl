@@ -8,18 +8,22 @@ import {
   UserCheck,
 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
+import { useConsent } from '../../context/ConsentProvider'
 import { DEMO_SCENARIOS } from '../../data/demoData'
 import { mapAlertLevelToLabel } from '../../types/mandate'
+import { ConsentBlockedNotice } from '../common/ConsentBlockedNotice'
 import { RiskBadge } from '../common/RiskBadge'
 
 export function ScenarioAlertCard() {
   const navigate = useNavigate()
+  const { consent } = useConsent()
   const [selectedId, setSelectedId] = useState<'A' | 'B' | 'C' | 'D' | 'E'>('B')
   const [notice, setNotice] = useState<string | null>(null)
 
   const scenario =
     DEMO_SCENARIOS.find((item) => item.id === selectedId) ?? DEMO_SCENARIOS[1]
   const { analysis } = scenario
+  const isLinkedBlocked = scenario.id === 'D' && !consent.link
 
   const riskPercent = Math.round(analysis.risk_score * 100)
   const confidencePercent = Math.round(analysis.confidence * 100)
@@ -121,43 +125,49 @@ export function ScenarioAlertCard() {
         </div>
 
         {/* Reasons & Counter-Evidence */}
-        <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <div className="rounded-xl border border-border-subtle bg-bg-card p-4">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-text-primary">
-              <ShieldAlert className="h-4 w-4 text-status-warning" />
-              <span>Reason Codes</span>
-            </div>
-            <ul className="mt-2.5 space-y-2">
-              {analysis.reason_codes.map((reason) => (
-                <li
-                  key={reason}
-                  className="flex items-start gap-2 text-xs leading-relaxed text-text-secondary"
-                >
-                  <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-status-warning" />
-                  <span>{reason}</span>
-                </li>
-              ))}
-            </ul>
+        {isLinkedBlocked ? (
+          <div className="mt-4">
+            <ConsentBlockedNotice message="Linked-payee correlation (link) is turned off. Linked-payee evidence is hidden." />
           </div>
+        ) : (
+          <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <div className="rounded-xl border border-border-subtle bg-bg-card p-4">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-text-primary">
+                <ShieldAlert className="h-4 w-4 text-status-warning" />
+                <span>Reason Codes</span>
+              </div>
+              <ul className="mt-2.5 space-y-2">
+                {analysis.reason_codes.map((reason) => (
+                  <li
+                    key={reason}
+                    className="flex items-start gap-2 text-xs leading-relaxed text-text-secondary"
+                  >
+                    <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-status-warning" />
+                    <span>{reason}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
 
-          <div className="rounded-xl border border-border-subtle bg-bg-card p-4">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-text-primary">
-              <Scale className="h-4 w-4 text-accent-primary" />
-              <span>Counter-Evidence</span>
+            <div className="rounded-xl border border-border-subtle bg-bg-card p-4">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-text-primary">
+                <Scale className="h-4 w-4 text-accent-primary" />
+                <span>Counter-Evidence</span>
+              </div>
+              <ul className="mt-2.5 space-y-2">
+                {analysis.counter_evidence.map((counter) => (
+                  <li
+                    key={counter}
+                    className="flex items-start gap-2 text-xs leading-relaxed text-text-secondary"
+                  >
+                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-status-success" />
+                    <span>{counter}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
-            <ul className="mt-2.5 space-y-2">
-              {analysis.counter_evidence.map((counter) => (
-                <li
-                  key={counter}
-                  className="flex items-start gap-2 text-xs leading-relaxed text-text-secondary"
-                >
-                  <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-status-success" />
-                  <span>{counter}</span>
-                </li>
-              ))}
-            </ul>
           </div>
-        </div>
+        )}
 
         {/* Suggested Action & Guardrail Status */}
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border-subtle bg-bg-card px-4 py-3">

@@ -12,7 +12,9 @@ import {
   UserCheck,
 } from 'lucide-react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
+import { ConsentBlockedNotice } from '../components/common/ConsentBlockedNotice'
 import { RiskBadge } from '../components/common/RiskBadge'
+import { useConsent } from '../context/ConsentProvider'
 import {
   DEMO_MANDATES,
   DEMO_SCENARIOS,
@@ -22,6 +24,7 @@ import { mapAlertLevelToLabel } from '../types/mandate'
 
 export function InvestigationPage() {
   const navigate = useNavigate()
+  const { consent } = useConsent()
   const [searchParams, setSearchParams] = useSearchParams()
   const [actionNotice, setActionNotice] = useState<string | null>(null)
 
@@ -30,6 +33,9 @@ export function InvestigationPage() {
 
   const { mandate, scenario, analysis, detectionCategory, missingData } =
     getMandateInvestigation(mandateParam, scenarioParam)
+
+  const isLinkedCase = mandate.id === 'm_508' || scenario?.id === 'D'
+  const isLinkedBlocked = isLinkedCase && !consent.link
 
   const riskPercent = Math.round(analysis.risk_score * 100)
   const confidencePercent = Math.round(analysis.confidence * 100)
@@ -242,43 +248,47 @@ export function InvestigationPage() {
           </div>
 
           {/* Supporting Reasons & Counter-Evidence */}
-          <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
-            <div className="rounded-xl border border-border-subtle bg-bg-secondary/60 p-4">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-text-primary">
-                <ShieldAlert className="h-4 w-4 text-status-warning" />
-                <span>Reason Codes</span>
+          {isLinkedBlocked ? (
+            <ConsentBlockedNotice message="Linked-payee correlation (link) is turned off. Linked-payee evidence is hidden." />
+          ) : (
+            <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
+              <div className="rounded-xl border border-border-subtle bg-bg-secondary/60 p-4">
+                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-text-primary">
+                  <ShieldAlert className="h-4 w-4 text-status-warning" />
+                  <span>Reason Codes</span>
+                </div>
+                <ul className="mt-2.5 space-y-2">
+                  {analysis.reason_codes.map((reason) => (
+                    <li
+                      key={reason}
+                      className="flex items-start gap-2 text-xs leading-relaxed text-text-secondary"
+                    >
+                      <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-status-warning" />
+                      <span>{reason}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
-              <ul className="mt-2.5 space-y-2">
-                {analysis.reason_codes.map((reason) => (
-                  <li
-                    key={reason}
-                    className="flex items-start gap-2 text-xs leading-relaxed text-text-secondary"
-                  >
-                    <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-status-warning" />
-                    <span>{reason}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
 
-            <div className="rounded-xl border border-border-subtle bg-bg-secondary/60 p-4">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-text-primary">
-                <Scale className="h-4 w-4 text-accent-primary" />
-                <span>Counter-Evidence</span>
+              <div className="rounded-xl border border-border-subtle bg-bg-secondary/60 p-4">
+                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-text-primary">
+                  <Scale className="h-4 w-4 text-accent-primary" />
+                  <span>Counter-Evidence</span>
+                </div>
+                <ul className="mt-2.5 space-y-2">
+                  {analysis.counter_evidence.map((counter) => (
+                    <li
+                      key={counter}
+                      className="flex items-start gap-2 text-xs leading-relaxed text-text-secondary"
+                    >
+                      <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-status-success" />
+                      <span>{counter}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
-              <ul className="mt-2.5 space-y-2">
-                {analysis.counter_evidence.map((counter) => (
-                  <li
-                    key={counter}
-                    className="flex items-start gap-2 text-xs leading-relaxed text-text-secondary"
-                  >
-                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-status-success" />
-                    <span>{counter}</span>
-                  </li>
-                ))}
-              </ul>
             </div>
-          </div>
+          )}
 
           {/* Missing Data Warnings */}
           <div className="rounded-xl border border-border-subtle bg-bg-secondary/40 p-4">
