@@ -9,7 +9,9 @@ import {
   X,
 } from 'lucide-react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
+import { ConsentBlockedNotice } from '../components/common/ConsentBlockedNotice'
 import { RiskBadge } from '../components/common/RiskBadge'
+import { useConsent } from '../context/ConsentProvider'
 import { DEMO_MANDATES, getMandateDebitHistory } from '../data/demoData'
 import { mapAlertLevelToLabel, type AlertLevel } from '../types/mandate'
 
@@ -24,6 +26,7 @@ const FILTER_OPTIONS: { value: RiskFilter; label: string }[] = [
 
 export function MandatesPage() {
   const navigate = useNavigate()
+  const { consent } = useConsent()
   const [searchParams, setSearchParams] = useSearchParams()
   const urlQuery = searchParams.get('q') ?? ''
   const [query, setQuery] = useState(urlQuery)
@@ -362,35 +365,41 @@ export function MandatesPage() {
                 <History className="h-3.5 w-3.5 text-accent-primary" />
                 <span>Debit History</span>
               </div>
-              <ul className="mt-2 space-y-2">
-                {debitHistory.map((entry) => (
-                  <li
-                    key={entry.id}
-                    className="flex items-start justify-between gap-3 rounded-xl border border-border-subtle bg-bg-secondary/50 px-3 py-2.5 text-xs"
-                  >
-                    <div>
-                      <div className="font-semibold text-text-primary">
-                        ₹{entry.amountInr}{' '}
-                        <span className="font-normal text-text-secondary">
-                          · {entry.date}
-                        </span>
-                      </div>
-                      <p className="mt-0.5 text-text-secondary">{entry.note}</p>
-                    </div>
-                    <span
-                      className="shrink-0 rounded-full border border-border-subtle bg-bg-card px-2 py-0.5 text-[11px] font-semibold"
-                      style={{
-                        color:
-                          entry.status === 'Settled'
-                            ? 'var(--color-status-success)'
-                            : 'var(--color-status-warning)',
-                      }}
+              {!consent.trace ? (
+                <div className="mt-2">
+                  <ConsentBlockedNotice message="Debit history tracing (trace) is turned off." />
+                </div>
+              ) : (
+                <ul className="mt-2 space-y-2">
+                  {debitHistory.map((entry) => (
+                    <li
+                      key={entry.id}
+                      className="flex items-start justify-between gap-3 rounded-xl border border-border-subtle bg-bg-secondary/50 px-3 py-2.5 text-xs"
                     >
-                      {entry.status}
-                    </span>
-                  </li>
-                ))}
-              </ul>
+                      <div>
+                        <div className="font-semibold text-text-primary">
+                          ₹{entry.amountInr}{' '}
+                          <span className="font-normal text-text-secondary">
+                            · {entry.date}
+                          </span>
+                        </div>
+                        <p className="mt-0.5 text-text-secondary">{entry.note}</p>
+                      </div>
+                      <span
+                        className="shrink-0 rounded-full border border-border-subtle bg-bg-card px-2 py-0.5 text-[11px] font-semibold"
+                        style={{
+                          color:
+                            entry.status === 'Settled'
+                              ? 'var(--color-status-success)'
+                              : 'var(--color-status-warning)',
+                        }}
+                      >
+                        {entry.status}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
 
             <div className="pt-1">

@@ -868,3 +868,49 @@ export function getRecoveryEligibleCases(): RecoveryCaseItem[] {
     }
   }).filter((item) => item.analysis.recovery_ring_eligible)
 }
+
+export interface CategoryCount {
+  category: string
+  count: number
+}
+
+export interface MandateDebitPoint {
+  date: string
+  amountInr: number
+  status: 'Settled' | 'Flagged for Review'
+}
+
+export function getMandateDebitSeries(mandateId: string): MandateDebitPoint[] {
+  const mandate =
+    DEMO_MANDATES.find((m) => m.id === mandateId) ?? DEMO_MANDATES[0]
+  return getMandateDebitHistory(mandate)
+    .slice()
+    .reverse()
+    .map((entry) => ({
+      date: entry.date,
+      amountInr: entry.amountInr,
+      status: entry.status,
+    }))
+}
+
+export function getAnalyticsData() {
+  const metrics = getDashboardMetrics(DEMO_MANDATES)
+
+  const categoryCountsMap = new Map<string, number>()
+  for (const m of DEMO_MANDATES) {
+    const { detectionCategory } = getMandateInvestigation(m.id)
+    if (detectionCategory === 'Baseline Match') continue
+    categoryCountsMap.set(
+      detectionCategory,
+      (categoryCountsMap.get(detectionCategory) ?? 0) + 1,
+    )
+  }
+  const anomalyCategories: CategoryCount[] = Array.from(
+    categoryCountsMap.entries(),
+  ).map(([category, count]) => ({ category, count }))
+
+  return {
+    metrics,
+    anomalyCategories,
+  }
+}

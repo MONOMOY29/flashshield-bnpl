@@ -7,7 +7,9 @@ import {
   Clock,
 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
+import { ConsentBlockedNotice } from '../components/common/ConsentBlockedNotice'
 import { RiskBadge } from '../components/common/RiskBadge'
+import { useConsent } from '../context/ConsentProvider'
 import { DEMO_MANDATES, getTimelineEvents } from '../data/demoData'
 import type { AlertLevel } from '../types/mandate'
 
@@ -22,6 +24,7 @@ const RISK_OPTIONS: { value: RiskFilter; label: string }[] = [
 
 export function TimelinePage() {
   const navigate = useNavigate()
+  const { consent } = useConsent()
   const allEvents = useMemo(() => getTimelineEvents(), [])
   const merchants = useMemo(
     () => Array.from(new Set(DEMO_MANDATES.map((m) => m.merchant))).sort(),
@@ -125,7 +128,9 @@ export function TimelinePage() {
 
       {/* Chronological Timeline List */}
       <section className="rounded-[var(--radius-panel)] border border-border-subtle bg-bg-card p-4 sm:p-5 shadow-[var(--shadow-panel)]">
-        {filteredEvents.length === 0 ? (
+        {!consent.trace ? (
+          <ConsentBlockedNotice message="Timeline event tracing (trace) is turned off." />
+        ) : filteredEvents.length === 0 ? (
           <div className="p-6 text-center">
             <p className="text-sm font-semibold text-text-primary">
               No timeline events match the selected filters.
