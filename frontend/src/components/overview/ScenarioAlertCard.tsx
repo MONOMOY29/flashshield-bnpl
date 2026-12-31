@@ -10,6 +10,7 @@ import {
 import { useNavigate } from 'react-router-dom'
 import { useConsent } from '../../context/ConsentProvider'
 import { DEMO_SCENARIOS } from '../../data/demoData'
+import { useAnalyzeScenario } from '../../hooks/useAnalyzeScenario'
 import { mapAlertLevelToLabel } from '../../types/mandate'
 import { ConsentBlockedNotice } from '../common/ConsentBlockedNotice'
 import { RiskBadge } from '../common/RiskBadge'
@@ -22,7 +23,12 @@ export function ScenarioAlertCard() {
 
   const scenario =
     DEMO_SCENARIOS.find((item) => item.id === selectedId) ?? DEMO_SCENARIOS[1]
-  const { analysis } = scenario
+  const { analysis, source, isLoading, retry } = useAnalyzeScenario({
+    mandateId: scenario.mandateId,
+    amountInr: scenario.amountInr,
+    consent,
+    fallback: scenario.analysis,
+  })
   const isLinkedBlocked = scenario.id === 'D' && !consent.link
 
   const riskPercent = Math.round(analysis.risk_score * 100)
@@ -40,13 +46,44 @@ export function ScenarioAlertCard() {
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <h2 className="text-base font-bold text-text-primary">
               Demo Scenarios (A–E)
             </h2>
-            <span className="rounded-md border border-border-subtle bg-bg-secondary px-2 py-0.5 text-[11px] font-semibold text-accent-primary">
-              DEMO DATA
+            <span
+              className="inline-flex items-center gap-1.5 rounded-md border border-border-subtle bg-bg-secondary px-2 py-0.5 text-[11px] font-semibold"
+              style={{
+                color:
+                  source === 'live'
+                    ? 'var(--color-status-success)'
+                    : 'var(--color-text-secondary)',
+              }}
+            >
+              <span
+                aria-hidden="true"
+                className="h-1.5 w-1.5 rounded-full"
+                style={{
+                  backgroundColor:
+                    source === 'live'
+                      ? 'var(--color-status-success)'
+                      : 'var(--color-status-warning)',
+                }}
+              />
+              {isLoading
+                ? 'Checking backend...'
+                : source === 'live'
+                  ? 'Live backend'
+                  : 'DEMO DATA: backend offline'}
             </span>
+            {source === 'fallback' && !isLoading && (
+              <button
+                type="button"
+                onClick={retry}
+                className="rounded-md border border-border-subtle bg-bg-secondary px-2 py-0.5 text-[11px] font-semibold text-accent-primary hover:bg-bg-canvas"
+              >
+                Retry
+              </button>
+            )}
           </div>
           <p className="mt-1 text-xs text-text-secondary">
             Select a demo scenario to see the evidence. An anomaly is not proof of fraud.
