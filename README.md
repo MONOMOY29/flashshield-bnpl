@@ -14,15 +14,25 @@ While NPCI's MyUPI and UPI Help provide baseline mandate visibility and lifecycl
 - `frontend/` — Consumer protection dashboard, alert explanations, human-approval queue, and 5 live demo scenarios (`Sanchayan Saha`)
 - `docs/` — Architecture diagrams, Round 1 Unstop PPT, and stage pitch (`Monomoy Dikshit`)
 
-## Run Locally (Frontend Demo)
+## Run Locally
 
-Requires **Node.js** (v18+):
-
+### 1. Backend API (Port `8000`)
+Requires **Python** & **uv**:
 ```powershell
-git clone [https://github.com/MONOMOY29/flashshield-bnpl.git](https://github.com/MONOMOY29/flashshield-bnpl.git)
-cd flashshield-bnpl/frontend
+cd backend
+uv sync
+uv run uvicorn app.main:app --reload --port 8000
+```
+Swagger docs: `[http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)` (CORS enabled for `http://localhost:5173` and `[http://127.0.0.1:5173](http://127.0.0.1:5173)`).
+
+### 2. Frontend Dashboard (Port `5173`)
+Requires **Node.js** (v18+) in a second terminal:
+```powershell
+cd frontend
 npm install
 npm run dev
+```
+Open `http://localhost:5173` to test all 8 screens and Demo Scenarios A–E.
 
 ## Guardrails & Non-Goals
 Demonstrated strictly with synthetic and user-imported records—no live bank/NPCI APIs, automatic payment cancellation, live fund freezing, or guaranteed fund recovery are claimed.
