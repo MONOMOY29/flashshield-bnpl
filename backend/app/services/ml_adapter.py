@@ -1,19 +1,34 @@
 import importlib
+import sys
+from pathlib import Path
 from typing import Any
 
 from app.schemas.analyze import DetectionOutput, MandateEventInput
 
 
-def _try_external_ml_engine(event_dict: dict[str, Any]) -> DetectionOutput | None:
-    """Hook for Samir's data_ml/ module once pushed to the shared repo.
+def _ensure_repo_root_on_sys_path() -> None:
+    """Allow importing sibling ``data_ml`` when backend runs from ``backend/``."""
+    repo_root = Path(__file__).resolve().parents[3]
+    if (repo_root / "data_ml" / "adapter.py").is_file():
+        repo_root_str = str(repo_root)
+        if repo_root_str not in sys.path:
+            sys.path.insert(0, repo_root_str)
 
-    Expected contract when ready:
-        data_ml.adapter.analyze_event(event_dict: dict) -> dict
+
+def _try_external_ml_engine(event_dict: dict[str, Any]) -> DetectionOutput | None:
+    """Invoke ``data_ml.adapter.analyze_event(event_dict)`` when available.
+
+    Falls back to ``_fallback_rules_engine`` only if ``data_ml`` or
+    ``data_ml.adapter`` cannot be imported (or exposes no ``analyze_event``).
+    Genuine errors inside the detector propagate rather than being masked.
     """
+    _ensure_repo_root_on_sys_path()
     try:
         module = importlib.import_module("data_ml.adapter")
-    except ModuleNotFoundError:
-        return None
+    except ModuleNotFoundError as exc:
+        if exc.name in {"data_ml", "data_ml.adapter"}:
+            return None
+        raise
 
     analyze_fn = getattr(module, "analyze_event", None)
     if not callable(analyze_fn):

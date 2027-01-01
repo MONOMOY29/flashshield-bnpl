@@ -3,6 +3,7 @@ from typing import Any
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
+from app.schemas.analyze import MandateEventInput
 from app.schemas.consent import ConsentFlags, ConsentGateResult
 from app.services.audit import append_audit_log
 
@@ -50,6 +51,26 @@ def _split_scopes(consent: ConsentFlags) -> tuple[list[str], list[str]]:
     return allowed, denied
 
 
+def scope_event_for_detection(
+    event: MandateEventInput,
+    consent: ConsentFlags,
+) -> MandateEventInput:
+    """Enforce individual trace/link consent scopes BEFORE invoking the detector.
+
+    - ``link=False`` strips ``shared_payees``, ``linked_urls``, and ``related_mandates``.
+    - ``trace=False`` strips ``utr_number`` and ``recent_debits``.
+    """
+    updates: dict[str, Any] = {}
+    if not consent.link:
+        updates["shared_payees"] = []
+        updates["linked_urls"] = []
+        updates["related_mandates"] = []
+    if not consent.trace:
+        updates["utr_number"] = None
+        updates["recent_debits"] = []
+    return event.model_copy(update=updates) if updates else event
+
+
 def build_scoped_context(
     *,
     consent: ConsentFlags,
@@ -93,12 +114,16 @@ def build_scoped_context(
             "merchant_category": raw_event.get("merchant_category"),
         },
         "detection_summary": {
+            "engine": analysis_result.get("engine"),
             "risk_score": analysis_result.get("risk_score"),
             "confidence_score": analysis_result.get("confidence_score"),
             "decision": analysis_result.get("decision"),
+            "restraint_applied": analysis_result.get("restraint_applied"),
+            "escalation_recommended": analysis_result.get("escalation_recommended"),
             "signals": analysis_result.get("signals", []),
             "counter_evidence": analysis_result.get("counter_evidence", []),
             "missing_data_flags": analysis_result.get("missing_data_flags", []),
+            "explanation": analysis_result.get("explanation"),
         },
         "guardrails": {
             "live_bank_api": False,
