@@ -253,3 +253,122 @@ def test_consent_ordering_and_zero_invocation_spies(
     )
     assert denied_esc.status_code == 403
     assert len(rr_calls) == 0
+
+
+def test_consent_scopes_enforced_independently_and_missing_denied_audit(
+    client: TestClient,
+    user_headers: dict[str, str],
+    analyst_headers: dict[str, str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from sqlalchemy import func, select
+    from app.api import analyze as analyze_api
+    from app.api import escalations as escalations_api
+    from app.db.session import SessionLocal
+    from app.models.entities import AnalysisRecord, EscalationCase
+
+    det_calls: list[MandateEventInput] = []
+    orig_run_detection = analyze_api.run_detection
+
+    def _spy_detection(ev: MandateEventInput) -> Any:
+        det_calls.append(ev)
+        return orig_run_detection(ev)
+
+    rr_calls: list[dict[str, Any]] = []
+    orig_dispatch = escalations_api.dispatch_to_recovery_ring
+
+    def _spy_dispatch(**kwargs: Any) -> Any:
+        rr_calls.append(kwargs)
+        return orig_dispatch(**kwargs)
+
+    monkeypatch.setattr(analyze_api, "run_detection", _spy_detection)
+    monkeypatch.setattr(escalations_api, "dispatch_to_recovery_ring", _spy_dispatch)
+
+    presets = client.get("/analyze/presets", headers=user_headers).json()
+    d_event = dict(presets["D_linked_incident"]["event"])
+    d_event["recent_debits"] = [
+        {"debit_timestamp": "2026-12-04T14:20:00Z", "debit_amount": 199.0, "status": "settled"}
+    ]
+
+    # A. link=False, trace=True -> link fields stripped, trace fields preserved
+    det_calls.clear()
+    r_trace_only = client.post(
+        "/analyze",
+        json={"event": d_event, "consent": {"trace": True, "share": False, "link": False}},
+        headers=user_headers,
+    )
+    assert r_trace_only.status_code == 201
+    assert len(det_calls) == 1
+    assert det_calls[0].shared_payees == []
+    assert det_calls[0].linked_urls == []
+    assert det_calls[0].related_mandates == []
+    assert det_calls[0].utr_number == d_event["utr_number"]
+    assert len(det_calls[0].recent_debits) == 1
+    assert r_trace_only.json()["detection"]["entity_graph_signals"] == []
+
+    # B. link=True, trace=False -> trace fields stripped, link fields preserved
+    det_calls.clear()
+    r_link_only = client.post(
+        "/analyze",
+        json={"event": d_event, "consent": {"trace": False, "share": False, "link": True}},
+        headers=user_headers,
+    )
+    assert r_link_only.status_code == 201
+    assert len(det_calls) == 1
+    assert det_calls[0].utr_number is None
+    assert det_calls[0].recent_debits == []
+    assert det_calls[0].shared_payees == d_event["shared_payees"]
+    assert det_calls[0].linked_urls == d_event["linked_urls"]
+    assert len(r_link_only.json()["detection"]["entity_graph_signals"]) >= 3
+
+    # C. Missing consent field & invalid/bypass consent -> 0 detector calls on invalid, 0 escalation on missing
+    db = SessionLocal()
+    try:
+        before_analyses = db.execute(select(func.count(AnalysisRecord.id))).scalar_one()
+        before_escalations = db.execute(select(func.count(EscalationCase.id))).scalar_one()
+    finally:
+        db.close()
+
+    det_calls.clear()
+    bad_bypass = client.post(
+        "/analyze",
+        json={"event": d_event, "consent": {"trace": True, "share": True, "link": True, "bypass_consent": True}},
+        headers=user_headers,
+    )
+    assert bad_bypass.status_code == 422
+    assert len(det_calls) == 0
+
+    db = SessionLocal()
+    try:
+        after_bypass_analyses = db.execute(select(func.count(AnalysisRecord.id))).scalar_one()
+    finally:
+        db.close()
+    assert after_bypass_analyses == before_analyses
+
+    # Missing consent defaults to {trace: False, share: False, link: False}:
+    # trace & link stripped before detection, and escalation is denied (403, 0 Recovery Ring calls, 0 EscalationCase)
+    det_calls.clear()
+    missing_consent_resp = client.post("/analyze", json={"event": d_event}, headers=user_headers)
+    assert missing_consent_resp.status_code == 201
+    assert len(det_calls) == 1
+    assert det_calls[0].utr_number is None
+    assert det_calls[0].shared_payees == []
+    assert missing_consent_resp.json()["consent_preview"]["can_escalate"] is False
+
+    aid = missing_consent_resp.json()["analysis_id"]
+    tok = client.post(f"/escalations/request-approval/{aid}", headers=user_headers).json()["approval_token"]
+    rr_calls.clear()
+    esc_denied = client.post("/escalations", json={"analysis_id": aid, "approval_token": tok}, headers=user_headers)
+    assert esc_denied.status_code == 403
+    assert len(rr_calls) == 0
+
+    db = SessionLocal()
+    try:
+        after_escalations = db.execute(select(func.count(EscalationCase.id))).scalar_one()
+    finally:
+        db.close()
+    assert after_escalations == before_escalations
+
+    logs = client.get("/audit/logs", params={"event_type": "CONSENT_DENIED", "limit": 5}, headers=analyst_headers)
+    assert logs.status_code == 200
+    assert any(entry["resource_id"] == aid for entry in logs.json())
