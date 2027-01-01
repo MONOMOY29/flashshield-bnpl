@@ -16,7 +16,7 @@ from app.schemas.analyze import (
 )
 from app.schemas.consent import ConsentFlags
 from app.services.audit import append_audit_log
-from app.services.consent_gate import build_scoped_context
+from app.services.consent_gate import build_scoped_context, scope_event_for_detection
 from app.services.ml_adapter import run_detection
 
 router = APIRouter(prefix="/analyze", tags=["analyze"])
@@ -170,7 +170,9 @@ def analyze_mandate_event(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> AnalyzeResponse:
-    detection = run_detection(payload.event)
+    # Enforce trace/link consent boundaries BEFORE running detection
+    scoped_event = scope_event_for_detection(payload.event, payload.consent)
+    detection = run_detection(scoped_event)
     raw_event_dict = payload.event.model_dump()
     detection_dict = detection.model_dump()
 

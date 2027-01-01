@@ -1,0 +1,765 @@
+{
+  "binary_mapping": {
+    "ground_truth_negative": "benign",
+    "ground_truth_positive": "suspicious",
+    "predicted_negative": [
+      "normal"
+    ],
+    "predicted_positive": [
+      "review",
+      "high_priority_review"
+    ]
+  },
+  "candidate_model": {
+    "classification": {
+      "accuracy": 0.6607,
+      "balanced_accuracy": 0.5,
+      "confusion_matrix": {
+        "fn": 0,
+        "fp": 19,
+        "tn": 0,
+        "tp": 37
+      },
+      "f1": 0.7957,
+      "false_positive_rate": 1.0,
+      "negative_count": 19,
+      "positive_count": 37,
+      "precision": 0.6607,
+      "recall": 1.0,
+      "specificity": 0.0,
+      "total": 56,
+      "undefined_metrics": []
+    },
+    "latency": {
+      "count": 56,
+      "mean_ms": 41.4458,
+      "median_ms": 40.9596,
+      "p95_ms": 47.2474,
+      "total_ms": 2321.3579
+    },
+    "model_name": "sklearn.ensemble.IsolationForest",
+    "parameters": {
+      "contamination": "auto",
+      "feature_names": [
+        "debit_amount",
+        "baseline_amount",
+        "effective_baseline_amount",
+        "amount_abs_diff",
+        "amount_rel_deviation",
+        "amount_to_baseline_ratio",
+        "history_zscore",
+        "cadence_expected_hours",
+        "debits_last_24h",
+        "retry_count",
+        "is_multiple_debits_24h",
+        "is_cadence_burst",
+        "has_retry_burst",
+        "is_off_peak_hour_utc",
+        "history_min_interval_hours",
+        "cadence_interval_ratio",
+        "payee_metadata_changed",
+        "merchant_verified_benign",
+        "prior_user_notice",
+        "shared_payee_count",
+        "linked_url_count",
+        "related_mandate_count",
+        "total_entity_link_count",
+        "has_entity_links",
+        "recent_debit_count",
+        "history_mean_amount",
+        "history_median_amount",
+        "history_std_amount",
+        "history_min_amount",
+        "history_max_amount",
+        "history_failed_count",
+        "history_retried_count",
+        "history_window_hours",
+        "missing_baseline_amount",
+        "zero_or_invalid_baseline_amount",
+        "missing_utr_number",
+        "missing_merchant_vpa",
+        "missing_debit_timestamp",
+        "insufficient_history",
+        "missing_metadata_count"
+      ],
+      "missing_value_strategy": "train_split_median_imputation_with_M2_missingness_flags_and_StandardScaler",
+      "n_estimators": 200,
+      "num_features": 40,
+      "random_state": 42
+    },
+    "per_record_scores": [
+      {
+        "anomaly_score": -0.048931,
+        "label": "benign",
+        "predicted_suspicious": true,
+        "record_id": "SYN-0006",
+        "scenario_category": "normal_recurring"
+      },
+      {
+        "anomaly_score": 0.00802,
+        "label": "benign",
+        "predicted_suspicious": true,
+        "record_id": "SYN-0007",
+        "scenario_category": "normal_recurring"
+      },
+      {
+        "anomaly_score": 0.014799,
+        "label": "benign",
+        "predicted_suspicious": true,
+        "record_id": "SYN-0017",
+        "scenario_category": "normal_recurring"
+      },
+      {
+        "anomaly_score": 0.058124,
+        "label": "benign",
+        "predicted_suspicious": true,
+        "record_id": "SYN-0020",
+        "scenario_category": "normal_recurring"
+      },
+      {
+        "anomaly_score": -0.054041,
+        "label": "benign",
+        "predicted_suspicious": true,
+        "record_id": "SYN-0023",
+        "scenario_category": "normal_recurring"
+      },
+      {
+        "anomaly_score": -0.048722,
+        "label": "benign",
+        "predicted_suspicious": true,
+        "record_id": "SYN-0025",
+        "scenario_category": "normal_recurring"
+      },
+      {
+        "anomaly_score": 0.041455,
+        "label": "benign",
+        "predicted_suspicious": true,
+        "record_id": "SYN-0028",
+        "scenario_category": "normal_recurring"
+      },
+      {
+        "anomaly_score": -0.071001,
+        "label": "benign",
+        "predicted_suspicious": true,
+        "record_id": "SYN-0029",
+        "scenario_category": "normal_recurring"
+      },
+      {
+        "anomaly_score": -0.06777,
+        "label": "suspicious",
+        "predicted_suspicious": true,
+        "record_id": "SYN-0034",
+        "scenario_category": "unexpected_amount_jump"
+      },
+      {
+        "anomaly_score": -0.060715,
+        "label": "suspicious",
+        "predicted_suspicious": true,
+        "record_id": "SYN-0036",
+        "scenario_category": "unexpected_amount_jump"
+      },
+      {
+        "anomaly_score": -0.036505,
+        "label": "suspicious",
+        "predicted_suspicious": true,
+        "record_id": "SYN-0037",
+        "scenario_category": "unexpected_amount_jump"
+      },
+      {
+        "anomaly_score": -0.064254,
+        "label": "suspicious",
+        "predicted_suspicious": true,
+        "record_id": "SYN-0041",
+        "scenario_category": "unexpected_amount_jump"
+      },
+      {
+        "anomaly_score": -0.034278,
+        "label": "suspicious",
+        "predicted_suspicious": true,
+        "record_id": "SYN-0043",
+        "scenario_category": "unexpected_amount_jump"
+      },
+      {
+        "anomaly_score": -0.025647,
+        "label": "suspicious",
+        "predicted_suspicious": true,
+        "record_id": "SYN-0044",
+        "scenario_category": "unexpected_amount_jump"
+      },
+      {
+        "anomaly_score": -0.028901,
+        "label": "suspicious",
+        "predicted_suspicious": true,
+        "record_id": "SYN-0049",
+        "scenario_category": "unexpected_amount_jump"
+      },
+      {
+        "anomaly_score": -0.063375,
+        "label": "suspicious",
+        "predicted_suspicious": true,
+        "record_id": "SYN-0053",
+        "scenario_category": "unexpected_amount_jump"
+      },
+      {
+        "anomaly_score": -0.028667,
+        "label": "suspicious",
+        "predicted_suspicious": true,
+        "record_id": "SYN-0063",
+        "scenario_category": "cadence_frequency_shift"
+      },
+      {
+        "anomaly_score": -0.049334,
+        "label": "suspicious",
+        "predicted_suspicious": true,
+        "record_id": "SYN-0064",
+        "scenario_category": "cadence_frequency_shift"
+      },
+      {
+        "anomaly_score": -0.033398,
+        "label": "suspicious",
+        "predicted_suspicious": true,
+        "record_id": "SYN-0065",
+        "scenario_category": "cadence_frequency_shift"
+      },
+      {
+        "anomaly_score": -0.058462,
+        "label": "suspicious",
+        "predicted_suspicious": true,
+        "record_id": "SYN-0070",
+        "scenario_category": "cadence_frequency_shift"
+      },
+      {
+        "anomaly_score": -0.036704,
+        "label": "suspicious",
+        "predicted_suspicious": true,
+        "record_id": "SYN-0073",
+        "scenario_category": "cadence_frequency_shift"
+      },
+      {
+        "anomaly_score": -0.069296,
+        "label": "suspicious",
+        "predicted_suspicious": true,
+        "record_id": "SYN-0083",
+        "scenario_category": "cadence_frequency_shift"
+      },
+      {
+        "anomaly_score": -0.054628,
+        "label": "suspicious",
+        "predicted_suspicious": true,
+        "record_id": "SYN-0084",
+        "scenario_category": "cadence_frequency_shift"
+      },
+      {
+        "anomaly_score": -0.044141,
+        "label": "suspicious",
+        "predicted_suspicious": true,
+        "record_id": "SYN-0085",
+        "scenario_category": "cadence_frequency_shift"
+      },
+      {
+        "anomaly_score": 0.076577,
+        "label": "suspicious",
+        "predicted_suspicious": true,
+        "record_id": "SYN-0091",
+        "scenario_category": "linked_incident_ring"
+      },
+      {
+        "anomaly_score": 0.020101,
+        "label": "suspicious",
+        "predicted_suspicious": true,
+        "record_id": "SYN-0092",
+        "scenario_category": "linked_incident_ring"
+      },
+      {
+        "anomaly_score": 0.052495,
+        "label": "suspicious",
+        "predicted_suspicious": true,
+        "record_id": "SYN-0095",
+        "scenario_category": "linked_incident_ring"
+      },
+      {
+        "anomaly_score": 0.013601,
+        "label": "suspicious",
+        "predicted_suspicious": true,
+        "record_id": "SYN-0098",
+        "scenario_category": "linked_incident_ring"
+      },
+      {
+        "anomaly_score": 0.019315,
+        "label": "suspicious",
+        "predicted_suspicious": true,
+        "record_id": "SYN-0100",
+        "scenario_category": "linked_incident_ring"
+      },
+      {
+        "anomaly_score": 0.015142,
+        "label": "suspicious",
+        "predicted_suspicious": true,
+        "record_id": "SYN-0108",
+        "scenario_category": "linked_incident_ring"
+      },
+      {
+        "anomaly_score": 0.07797,
+        "label": "suspicious",
+        "predicted_suspicious": true,
+        "record_id": "SYN-0115",
+        "scenario_category": "linked_incident_ring"
+      },
+      {
+        "anomaly_score": 0.061501,
+        "label": "suspicious",
+        "predicted_suspicious": true,
+        "record_id": "SYN-0120",
+        "scenario_category": "linked_incident_ring"
+      },
+      {
+        "anomaly_score": 0.006481,
+        "label": "benign",
+        "predicted_suspicious": true,
+        "record_id": "SYN-0124",
+        "scenario_category": "benign_restraint"
+      },
+      {
+        "anomaly_score": 0.008719,
+        "label": "benign",
+        "predicted_suspicious": true,
+        "record_id": "SYN-0125",
+        "scenario_category": "benign_restraint"
+      },
+      {
+        "anomaly_score": 0.012073,
+        "label": "benign",
+        "predicted_suspicious": true,
+        "record_id": "SYN-0129",
+        "scenario_category": "benign_restraint"
+      },
+      {
+        "anomaly_score": -0.023082,
+        "label": "benign",
+        "predicted_suspicious": true,
+        "record_id": "SYN-0130",
+        "scenario_category": "benign_restraint"
+      },
+      {
+        "anomaly_score": 0.005513,
+        "label": "benign",
+        "predicted_suspicious": true,
+        "record_id": "SYN-0131",
+        "scenario_category": "benign_restraint"
+      },
+      {
+        "anomaly_score": 0.005196,
+        "label": "benign",
+        "predicted_suspicious": true,
+        "record_id": "SYN-0136",
+        "scenario_category": "benign_restraint"
+      },
+      {
+        "anomaly_score": 0.006622,
+        "label": "benign",
+        "predicted_suspicious": true,
+        "record_id": "SYN-0140",
+        "scenario_category": "benign_restraint"
+      },
+      {
+        "anomaly_score": -0.025175,
+        "label": "benign",
+        "predicted_suspicious": true,
+        "record_id": "SYN-0143",
+        "scenario_category": "benign_restraint"
+      },
+      {
+        "anomaly_score": -0.001227,
+        "label": "benign",
+        "predicted_suspicious": true,
+        "record_id": "SYN-0160",
+        "scenario_category": "incomplete_baseline"
+      },
+      {
+        "anomaly_score": -3.9e-05,
+        "label": "suspicious",
+        "predicted_suspicious": true,
+        "record_id": "SYN-0162",
+        "scenario_category": "incomplete_baseline"
+      },
+      {
+        "anomaly_score": 0.004198,
+        "label": "suspicious",
+        "predicted_suspicious": true,
+        "record_id": "SYN-0165",
+        "scenario_category": "incomplete_baseline"
+      },
+      {
+        "anomaly_score": 0.0312,
+        "label": "suspicious",
+        "predicted_suspicious": true,
+        "record_id": "SYN-0166",
+        "scenario_category": "incomplete_baseline"
+      },
+      {
+        "anomaly_score": 0.016422,
+        "label": "suspicious",
+        "predicted_suspicious": true,
+        "record_id": "SYN-0168",
+        "scenario_category": "incomplete_baseline"
+      },
+      {
+        "anomaly_score": 0.018657,
+        "label": "benign",
+        "predicted_suspicious": true,
+        "record_id": "SYN-0170",
+        "scenario_category": "incomplete_baseline"
+      },
+      {
+        "anomaly_score": 0.055931,
+        "label": "benign",
+        "predicted_suspicious": true,
+        "record_id": "SYN-0172",
+        "scenario_category": "incomplete_baseline"
+      },
+      {
+        "anomaly_score": 0.002144,
+        "label": "suspicious",
+        "predicted_suspicious": true,
+        "record_id": "SYN-0177",
+        "scenario_category": "incomplete_baseline"
+      },
+      {
+        "anomaly_score": 0.082301,
+        "label": "suspicious",
+        "predicted_suspicious": true,
+        "record_id": "SYN-0187",
+        "scenario_category": "retry_burst_anomaly"
+      },
+      {
+        "anomaly_score": -0.015091,
+        "label": "suspicious",
+        "predicted_suspicious": true,
+        "record_id": "SYN-0190",
+        "scenario_category": "retry_burst_anomaly"
+      },
+      {
+        "anomaly_score": -7e-05,
+        "label": "suspicious",
+        "predicted_suspicious": true,
+        "record_id": "SYN-0198",
+        "scenario_category": "retry_burst_anomaly"
+      },
+      {
+        "anomaly_score": -0.008158,
+        "label": "suspicious",
+        "predicted_suspicious": true,
+        "record_id": "SYN-0199",
+        "scenario_category": "retry_burst_anomaly"
+      },
+      {
+        "anomaly_score": -0.004941,
+        "label": "suspicious",
+        "predicted_suspicious": true,
+        "record_id": "SYN-0202",
+        "scenario_category": "retry_burst_anomaly"
+      },
+      {
+        "anomaly_score": 0.013839,
+        "label": "suspicious",
+        "predicted_suspicious": true,
+        "record_id": "SYN-0205",
+        "scenario_category": "retry_burst_anomaly"
+      },
+      {
+        "anomaly_score": 0.027815,
+        "label": "suspicious",
+        "predicted_suspicious": true,
+        "record_id": "SYN-0207",
+        "scenario_category": "retry_burst_anomaly"
+      },
+      {
+        "anomaly_score": 0.015343,
+        "label": "suspicious",
+        "predicted_suspicious": true,
+        "record_id": "SYN-0208",
+        "scenario_category": "retry_burst_anomaly"
+      }
+    ],
+    "ranking": {
+      "average_precision": 0.6915,
+      "positive_class": "suspicious",
+      "roc_auc": 0.4509
+    },
+    "threshold_selection": {
+      "selected_threshold": -0.07639,
+      "strategy": "train_max_f1_over_unsupervised_anomaly_scores",
+      "train_f1_at_threshold": 0.7922
+    }
+  },
+  "dataset_integrity": {
+    "dataset_path": "C:\\Users\\samir\\Codeing\\Hackathons_Projects\\flashshield-bnpl\\data_ml\\datasets\\synthetic_mandates_v1.jsonl",
+    "dataset_version": "synthetic_mandates_v1",
+    "sha256": "6ef3dca44e32058b2bc010e36f7d123e4fe94006d42c18f69d94509ab2c279eb",
+    "splits": {
+      "test": {
+        "categories": {
+          "benign_restraint": 8,
+          "cadence_frequency_shift": 8,
+          "incomplete_baseline": 8,
+          "linked_incident_ring": 8,
+          "normal_recurring": 8,
+          "retry_burst_anomaly": 8,
+          "unexpected_amount_jump": 8
+        },
+        "count": 56,
+        "expected_tiers": {
+          "high_priority_review": 19,
+          "normal": 8,
+          "review": 29
+        },
+        "labels": {
+          "benign": 19,
+          "suspicious": 37
+        }
+      },
+      "train": {
+        "categories": {
+          "benign_restraint": 22,
+          "cadence_frequency_shift": 22,
+          "incomplete_baseline": 22,
+          "linked_incident_ring": 22,
+          "normal_recurring": 22,
+          "retry_burst_anomaly": 22,
+          "unexpected_amount_jump": 22
+        },
+        "count": 154,
+        "expected_tiers": {
+          "high_priority_review": 57,
+          "normal": 22,
+          "review": 75
+        },
+        "labels": {
+          "benign": 53,
+          "suspicious": 101
+        }
+      }
+    },
+    "total_records": 210,
+    "train_test_signature_overlap": 1,
+    "unique_mandate_ids": true,
+    "unique_record_ids": true
+  },
+  "diagnostics": {
+    "benign_restraint_false_positives": 8,
+    "incomplete_baseline_false_negatives": 0,
+    "incomplete_baseline_false_positives": 3,
+    "linked_incident_ring_recall": 1.0
+  },
+  "evaluation_split": "test",
+  "methodology_and_limitations": [
+    "Rules engine thresholds were kept unchanged from M3/M4 during primary evaluation.",
+    "Binary mapping treats both 'review' and 'high_priority_review' as predicted positive.",
+    "In benign_restraint and incomplete_baseline, benign samples intentionally flagged as 'review' with restraint_applied=True count as binary false positives under normal-vs-review mapping.",
+    "Expected-tier diagnostic matrix is separate from fraud ground truth.",
+    "M1 synthetic merchants correlate with category buckets; neither M3/M4 rules nor candidate features consume merchant_id/name/VPA strings.",
+    "Isolation Forest was fit unsupervised on the train split only, with F1 threshold selected solely on train scores.",
+    "Synthetic benchmark metrics and local CPU latencies do not represent real-world UPI fraud rates or production SLA."
+  ],
+  "per_scenario": {
+    "benign_restraint": {
+      "confusion_matrix": {
+        "fn": 0,
+        "fp": 8,
+        "tn": 0,
+        "tp": 0
+      },
+      "correct": 0,
+      "count": 8,
+      "escalation_recommended_count": 0,
+      "labels": {
+        "benign": 8
+      },
+      "precision": 0.0,
+      "predictions": {
+        "review": 8
+      },
+      "recall": null,
+      "restraint_applied_count": 8
+    },
+    "cadence_frequency_shift": {
+      "confusion_matrix": {
+        "fn": 0,
+        "fp": 0,
+        "tn": 0,
+        "tp": 8
+      },
+      "correct": 8,
+      "count": 8,
+      "escalation_recommended_count": 8,
+      "labels": {
+        "suspicious": 8
+      },
+      "precision": 1.0,
+      "predictions": {
+        "review": 8
+      },
+      "recall": 1.0,
+      "restraint_applied_count": 0
+    },
+    "incomplete_baseline": {
+      "confusion_matrix": {
+        "fn": 0,
+        "fp": 3,
+        "tn": 0,
+        "tp": 5
+      },
+      "correct": 5,
+      "count": 8,
+      "escalation_recommended_count": 0,
+      "labels": {
+        "benign": 3,
+        "suspicious": 5
+      },
+      "precision": 0.625,
+      "predictions": {
+        "review": 8
+      },
+      "recall": 1.0,
+      "restraint_applied_count": 7
+    },
+    "linked_incident_ring": {
+      "confusion_matrix": {
+        "fn": 0,
+        "fp": 0,
+        "tn": 0,
+        "tp": 8
+      },
+      "correct": 8,
+      "count": 8,
+      "escalation_recommended_count": 8,
+      "labels": {
+        "suspicious": 8
+      },
+      "precision": 1.0,
+      "predictions": {
+        "high_priority_review": 8
+      },
+      "recall": 1.0,
+      "restraint_applied_count": 0
+    },
+    "normal_recurring": {
+      "confusion_matrix": {
+        "fn": 0,
+        "fp": 0,
+        "tn": 8,
+        "tp": 0
+      },
+      "correct": 8,
+      "count": 8,
+      "escalation_recommended_count": 0,
+      "labels": {
+        "benign": 8
+      },
+      "precision": null,
+      "predictions": {
+        "normal": 8
+      },
+      "recall": null,
+      "restraint_applied_count": 0
+    },
+    "retry_burst_anomaly": {
+      "confusion_matrix": {
+        "fn": 0,
+        "fp": 0,
+        "tn": 0,
+        "tp": 8
+      },
+      "correct": 8,
+      "count": 8,
+      "escalation_recommended_count": 8,
+      "labels": {
+        "suspicious": 8
+      },
+      "precision": 1.0,
+      "predictions": {
+        "high_priority_review": 8
+      },
+      "recall": 1.0,
+      "restraint_applied_count": 0
+    },
+    "unexpected_amount_jump": {
+      "confusion_matrix": {
+        "fn": 0,
+        "fp": 0,
+        "tn": 0,
+        "tp": 8
+      },
+      "correct": 8,
+      "count": 8,
+      "escalation_recommended_count": 8,
+      "labels": {
+        "suspicious": 8
+      },
+      "precision": 1.0,
+      "predictions": {
+        "high_priority_review": 5,
+        "review": 3
+      },
+      "recall": 1.0,
+      "restraint_applied_count": 0
+    }
+  },
+  "rules_engine": {
+    "classification": {
+      "accuracy": 0.8036,
+      "balanced_accuracy": 0.7105,
+      "confusion_matrix": {
+        "fn": 0,
+        "fp": 11,
+        "tn": 8,
+        "tp": 37
+      },
+      "f1": 0.8706,
+      "false_positive_rate": 0.5789,
+      "negative_count": 19,
+      "positive_count": 37,
+      "precision": 0.7708,
+      "recall": 1.0,
+      "specificity": 0.4211,
+      "total": 56,
+      "undefined_metrics": []
+    },
+    "decision_tier_distribution": {
+      "high_priority_review": 21,
+      "normal": 8,
+      "review": 27
+    },
+    "engine": "data_ml_rules_graph_v1",
+    "expected_tier_diagnostic_matrix": {
+      "high_priority_review": {
+        "high_priority_review": 16,
+        "normal": 0,
+        "review": 3
+      },
+      "normal": {
+        "high_priority_review": 0,
+        "normal": 8,
+        "review": 0
+      },
+      "review": {
+        "high_priority_review": 5,
+        "normal": 0,
+        "review": 24
+      }
+    },
+    "latency": {
+      "count": 56,
+      "mean_ms": 0.4496,
+      "median_ms": 0.3979,
+      "p95_ms": 0.9382,
+      "total_ms": 26.0726
+    },
+    "ranking": {
+      "ap_formula": "step-function sum((R_k - R_{k-1}) * P_k) grouped over distinct scores",
+      "average_precision": 0.9986,
+      "positive_class": "suspicious",
+      "roc_auc": 0.9972
+    }
+  }
+}
