@@ -318,3 +318,112 @@ def test_audit_log_immutability_and_hash_chain(
     assert body["valid"] is True
     assert body["checked_entries"] > 0
     assert body["tampered_at_id"] is None
+
+
+def test_ps2_trial_to_paid_jump_recommends_decline(
+    client: TestClient,
+    user_headers: dict[str, str],
+) -> None:
+    resp = client.post(
+        "/analyze",
+        json={
+            "user_id": "u_101",
+            "mandate_id": "m_ps2_trial_test",
+            "merchant_id": "merch_fitpulse",
+            "amount_inr": 1999.0,
+            "timestamp": "2027-01-02T10:00:00+05:30",
+            "consent": {"trace": True, "share": True, "link": False},
+            "trial_amount_inr": 99.0,
+            "agreed_amount_inr": 99.0,
+            "bill_category": "saas",
+            "retry_attempt": 1,
+        },
+        headers=user_headers,
+    )
+    assert resp.status_code == 200, resp.text
+    body = resp.json()
+    assert body["decision"] == "recommend_decline"
+    assert body["alert_level"] == "high_review"
+    assert any("trial" in code.lower() for code in body["reason_codes"])
+
+
+def test_ps2_3am_post_salary_retry_loop(
+    client: TestClient,
+    user_headers: dict[str, str],
+) -> None:
+    resp = client.post(
+        "/analyze",
+        json={
+            "user_id": "u_101",
+            "mandate_id": "m_ps2_retry_test",
+            "merchant_id": "merch_cineprime",
+            "amount_inr": 499.0,
+            "timestamp": "2027-01-02T03:15:00+05:30",
+            "consent": {"trace": True, "share": True, "link": False},
+            "agreed_amount_inr": 499.0,
+            "bill_category": "ott",
+            "retry_attempt": 4,
+            "last_salary_credit_at": "2027-01-02T00:10:00+05:30",
+        },
+        headers=user_headers,
+    )
+    assert resp.status_code == 200, resp.text
+    body = resp.json()
+    assert body["decision"] == "recommend_decline"
+    assert body["alert_level"] == "high_review"
+    assert any("salary" in code.lower() for code in body["reason_codes"])
+
+
+def test_ps2_critical_bills_never_recommend_decline_on_variance(
+    client: TestClient,
+    user_headers: dict[str, str],
+) -> None:
+    for category in ("electricity", "broadband", "sip", "emi"):
+        resp = client.post(
+            "/analyze",
+            json={
+                "user_id": "u_101",
+                "mandate_id": f"m_crit_{category}",
+                "merchant_id": f"merch_{category}",
+                "amount_inr": 4500.0,
+                "timestamp": "2027-01-03T10:30:00+05:30",
+                "consent": {"trace": True, "share": False, "link": False},
+                "agreed_amount_inr": 1400.0,
+                "bill_category": category,
+                "retry_attempt": 1,
+            },
+            headers=user_headers,
+        )
+        assert resp.status_code == 200, f"{category}: {resp.text}"
+        body = resp.json()
+        assert body["decision"] == "hold_for_approval"
+        assert body["decision"] != "recommend_decline"
+        assert body["recovery_ring_eligible"] is False
+        assert any(category in item.lower() for item in body["counter_evidence"])
+
+
+def test_pre_detection_consent_stripping_for_link_scope(
+    client: TestClient,
+    user_headers: dict[str, str],
+) -> None:
+    resp = client.post(
+        "/analyze",
+        json={
+            "user_id": "u_101",
+            "mandate_id": "m_link_strip_test",
+            "merchant_id": "merch_ring_test",
+            "amount_inr": 199.0,
+            "agreed_amount_inr": 199.0,
+            "timestamp": "2027-01-04T14:20:00Z",
+            "consent": {"trace": False, "share": False, "link": False},
+            "shared_payees": ["collect-ring-07@upi"],
+            "linked_urls": ["https://renew-fast.example/mandate"],
+            "related_mandates": ["m_8821"],
+        },
+        headers=user_headers,
+    )
+    assert resp.status_code == 200, resp.text
+    body = resp.json()
+    assert body["alert_level"] == "normal"
+    assert body["decision"] == "allow"
+    assert not any("shared downstream" in code.lower() for code in body["reason_codes"])
