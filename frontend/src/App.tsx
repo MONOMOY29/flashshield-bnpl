@@ -1,4 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { AuthProvider } from './context/AuthProvider'
 import { ConsentProvider } from './context/ConsentProvider'
 import { ThemeProvider } from './context/ThemeProvider'
 import { AppShell } from './components/layout/AppShell'
@@ -15,36 +16,38 @@ import { TimelinePage } from './pages/TimelinePage'
 export function App() {
   return (
     <ThemeProvider>
-      <ConsentProvider>
-        <BrowserRouter>
-          <Routes>
-            <Route element={<AppShell />}>
-              {NAV_ITEMS.map((item) => {
-                let element = <OverviewPage />
+      <AuthProvider>
+        <ConsentProvider>
+          <BrowserRouter>
+            <Routes>
+              <Route element={<AppShell />}>
+                {NAV_ITEMS.map((item) => {
+                  let element = <OverviewPage />
 
-                if (item.id === 'mandates') {
-                  element = <MandatesPage />
-                } else if (item.id === 'investigation') {
-                  element = <InvestigationPage />
-                } else if (item.id === 'timeline') {
-                  element = <TimelinePage />
-                } else if (item.id === 'recovery') {
-                  element = <RecoveryPage />
-                } else if (item.id === 'approvals') {
-                  element = <ApprovalsPage />
-                } else if (item.id === 'analytics') {
-                  element = <AnalyticsPage />
-                } else if (item.id === 'settings') {
-                  element = <SettingsPage />
-                }
+                  if (item.id === 'mandates') {
+                    element = <MandatesPage />
+                  } else if (item.id === 'investigation') {
+                    element = <InvestigationPage />
+                  } else if (item.id === 'timeline') {
+                    element = <TimelinePage />
+                  } else if (item.id === 'recovery') {
+                    element = <RecoveryPage />
+                  } else if (item.id === 'approvals') {
+                    element = <ApprovalsPage />
+                  } else if (item.id === 'analytics') {
+                    element = <AnalyticsPage />
+                  } else if (item.id === 'settings') {
+                    element = <SettingsPage />
+                  }
 
-                return <Route key={item.id} path={item.path} element={element} />
-              })}
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Route>
-          </Routes>
-        </BrowserRouter>
-      </ConsentProvider>
+                  return <Route key={item.id} path={item.path} element={element} />
+                })}
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Route>
+            </Routes>
+          </BrowserRouter>
+        </ConsentProvider>
+      </AuthProvider>
     </ThemeProvider>
   )
 }
