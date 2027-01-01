@@ -8,21 +8,30 @@ import {
   UserCheck,
 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
+import { useAuth } from '../../context/AuthProvider'
 import { useConsent } from '../../context/ConsentProvider'
 import { DEMO_SCENARIOS } from '../../data/demoData'
+import { useAnalyzeScenario } from '../../hooks/useAnalyzeScenario'
 import { mapAlertLevelToLabel } from '../../types/mandate'
 import { ConsentBlockedNotice } from '../common/ConsentBlockedNotice'
 import { RiskBadge } from '../common/RiskBadge'
 
 export function ScenarioAlertCard() {
   const navigate = useNavigate()
+  const { isAuthenticated } = useAuth()
   const { consent } = useConsent()
   const [selectedId, setSelectedId] = useState<'A' | 'B' | 'C' | 'D' | 'E'>('B')
   const [notice, setNotice] = useState<string | null>(null)
 
   const scenario =
     DEMO_SCENARIOS.find((item) => item.id === selectedId) ?? DEMO_SCENARIOS[1]
-  const { analysis } = scenario
+  const { analysis, backendResult, source, isLoading, error, retry } =
+    useAnalyzeScenario({
+      scenarioId: scenario.id,
+      mandateId: scenario.mandateId,
+      consent,
+      fallback: scenario.analysis,
+    })
   const isLinkedBlocked = scenario.id === 'D' && !consent.link
 
   const riskPercent = Math.round(analysis.risk_score * 100)
@@ -40,17 +49,55 @@ export function ScenarioAlertCard() {
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <h2 className="text-base font-bold text-text-primary">
               Demo Scenarios (A–E)
             </h2>
-            <span className="rounded-md border border-border-subtle bg-bg-secondary px-2 py-0.5 text-[11px] font-semibold text-accent-primary">
-              DEMO DATA
+            <span
+              className="inline-flex items-center gap-1.5 rounded-md border border-border-subtle bg-bg-secondary px-2 py-0.5 text-[11px] font-semibold"
+              style={{
+                color:
+                  source === 'live'
+                    ? 'var(--color-status-success)'
+                    : 'var(--color-text-secondary)',
+              }}
+            >
+              <span
+                aria-hidden="true"
+                className="h-1.5 w-1.5 rounded-full"
+                style={{
+                  backgroundColor:
+                    source === 'live'
+                      ? 'var(--color-status-success)'
+                      : 'var(--color-status-warning)',
+                }}
+              />
+              {isLoading
+                ? 'Checking backend...'
+                : source === 'live' && backendResult
+                  ? `Live (${backendResult.detection.engine})`
+                  : isAuthenticated
+                    ? 'DEMO DATA: backend offline'
+                    : 'DEMO DATA: sign in for live API'}
             </span>
+            {source === 'fallback' && isAuthenticated && !isLoading && (
+              <button
+                type="button"
+                onClick={retry}
+                className="rounded-md border border-border-subtle bg-bg-secondary px-2 py-0.5 text-[11px] font-semibold text-accent-primary hover:bg-bg-canvas"
+              >
+                Retry
+              </button>
+            )}
           </div>
           <p className="mt-1 text-xs text-text-secondary">
             Select a demo scenario to see the evidence. An anomaly is not proof of fraud.
           </p>
+          {error && (
+            <p className="mt-1 text-[11px] font-medium text-status-warning">
+              Live API notice: {error}
+            </p>
+          )}
         </div>
 
         <RiskBadge level={analysis.alert_level} />
@@ -181,6 +228,12 @@ export function ScenarioAlertCard() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            {backendResult?.detection.restraint_applied && (
+              <span className="inline-flex items-center gap-1.5 rounded-lg border border-border-subtle bg-bg-secondary px-2.5 py-1 text-xs font-semibold text-accent-primary">
+                Restraint Applied
+              </span>
+            )}
+
             <span
               className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold"
               style={{
@@ -200,11 +253,40 @@ export function ScenarioAlertCard() {
             <span className="inline-flex items-center gap-1.5 rounded-lg border border-border-subtle bg-bg-secondary px-2.5 py-1 text-xs font-semibold text-text-secondary">
               <ShieldCheck className="h-3.5 w-3.5 text-accent-primary" />
               {analysis.recovery_ring_eligible
-                ? 'Recovery Ring Eligible'
-                : 'Recovery Ring Not Needed'}
+                ? 'Escalation Recommended'
+                : 'Escalation Not Recommended'}
             </span>
           </div>
         </div>
+
+        {backendResult &&
+          (backendResult.detection.entity_graph_signals.length > 0 ||
+            backendResult.detection.linked_case_candidates.length > 0) &&
+          !isLinkedBlocked && (
+            <div className="mt-4 rounded-xl border border-border-subtle bg-bg-card p-3.5 space-y-2">
+              <div className="text-[11px] font-bold uppercase tracking-wide text-text-primary">
+                Entity Relationship Signals & Unconfirmed Candidates (relationship ≠ confirmed fraud)
+              </div>
+              {backendResult.detection.entity_graph_signals.length > 0 && (
+                <ul className="space-y-1 text-xs text-text-secondary">
+                  {backendResult.detection.entity_graph_signals.map((sig) => (
+                    <li key={sig} className="font-mono text-[11px]">
+                      • {sig}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {backendResult.detection.linked_case_candidates.length > 0 && (
+                <ul className="space-y-1 text-xs text-text-secondary">
+                  {backendResult.detection.linked_case_candidates.map((cand) => (
+                    <li key={cand} className="font-mono text-[11px]">
+                      → {cand}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
 
         {/* Actions (no dead buttons) */}
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3">

@@ -14,25 +14,68 @@ import {
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { ConsentBlockedNotice } from '../components/common/ConsentBlockedNotice'
 import { RiskBadge } from '../components/common/RiskBadge'
+import { useAuth } from '../context/AuthProvider'
 import { useConsent } from '../context/ConsentProvider'
 import {
   DEMO_MANDATES,
   DEMO_SCENARIOS,
   getMandateInvestigation,
 } from '../data/demoData'
+import { useAnalyzeScenario } from '../hooks/useAnalyzeScenario'
+import {
+  ApiError,
+  createEscalation,
+  requestApprovalToken,
+  type ApprovalTokenResponse,
+  type EscalationResponse,
+} from '../services/api'
 import { mapAlertLevelToLabel } from '../types/mandate'
 
 export function InvestigationPage() {
   const navigate = useNavigate()
+  const { token, isAuthenticated } = useAuth()
   const { consent } = useConsent()
   const [searchParams, setSearchParams] = useSearchParams()
   const [actionNotice, setActionNotice] = useState<string | null>(null)
+  const [approvalInfo, setApprovalInfo] = useState<ApprovalTokenResponse | null>(
+    null,
+  )
+  const [escalationResult, setEscalationResult] =
+    useState<EscalationResponse | null>(null)
+  const [escalationError, setEscalationError] = useState<string | null>(null)
+  const [isEscalating, setIsEscalating] = useState(false)
+  const [reviewerNote, setReviewerNote] = useState('')
+  const [intakeLang, setIntakeLang] = useState<'en' | 'hi' | 'bn' | 'ta' | 'te' | 'mr'>('en')
 
   const mandateParam = searchParams.get('mandate')
   const scenarioParam = searchParams.get('scenario')
 
-  const { mandate, scenario, analysis, detectionCategory, missingData } =
-    getMandateInvestigation(mandateParam, scenarioParam)
+  const {
+    mandate,
+    scenario,
+    analysis: fallbackAnalysis,
+    detectionCategory,
+    missingData,
+  } = getMandateInvestigation(mandateParam, scenarioParam)
+
+  const {
+    analysis,
+    backendResult,
+    source,
+    isLoading,
+    error,
+    retry,
+  } = useAnalyzeScenario({
+    scenarioId: scenario?.id,
+    mandateId: mandate.id,
+    consent,
+    fallback: fallbackAnalysis,
+  })
+
+  const effectiveMissingData =
+    backendResult && backendResult.detection.missing_data_flags.length > 0
+      ? backendResult.detection.missing_data_flags
+      : missingData
 
   const isLinkedCase = mandate.id === 'm_508' || scenario?.id === 'D'
   const isLinkedBlocked = isLinkedCase && !consent.link
@@ -42,12 +85,56 @@ export function InvestigationPage() {
 
   const handleSelectScenario = (id: string) => {
     setActionNotice(null)
+    setApprovalInfo(null)
+    setEscalationResult(null)
+    setEscalationError(null)
     setSearchParams({ scenario: id })
   }
 
   const handleSelectMandate = (id: string) => {
     setActionNotice(null)
+    setApprovalInfo(null)
+    setEscalationResult(null)
+    setEscalationError(null)
     setSearchParams({ mandate: id })
+  }
+
+  const handleRequestApproval = async () => {
+    if (!token || !backendResult) return
+    setEscalationError(null)
+    setIsEscalating(true)
+    try {
+      const tok = await requestApprovalToken(token, backendResult.analysis_id)
+      setApprovalInfo(tok)
+    } catch (err) {
+      setEscalationError(
+        err instanceof ApiError ? err.detail : 'Failed to issue approval token.',
+      )
+    } finally {
+      setIsEscalating(false)
+    }
+  }
+
+  const handleConfirmEscalation = async () => {
+    if (!token || !backendResult || !approvalInfo) return
+    setEscalationError(null)
+    setIsEscalating(true)
+    try {
+      const res = await createEscalation(token, {
+        analysis_id: backendResult.analysis_id,
+        approval_token: approvalInfo.approval_token,
+        consent_override: consent,
+        intake_language: intakeLang,
+        reviewer_note: reviewerNote.trim() || null,
+      })
+      setEscalationResult(res)
+    } catch (err) {
+      setEscalationError(
+        err instanceof ApiError ? err.detail : 'Escalation failed.',
+      )
+    } finally {
+      setIsEscalating(false)
+    }
   }
 
   return (
@@ -68,14 +155,53 @@ export function InvestigationPage() {
           </div>
         </div>
 
-        <span className="inline-flex items-center gap-2 rounded-full border border-border-subtle bg-bg-card px-3 py-1 text-xs font-semibold text-text-secondary">
+        <div className="flex flex-wrap items-center gap-2">
           <span
-            aria-hidden="true"
-            className="h-2 w-2 rounded-full bg-accent-primary"
-          />
-          <span>DEMO DATA</span>
-        </span>
+            className="inline-flex items-center gap-2 rounded-full border border-border-subtle bg-bg-card px-3 py-1 text-xs font-semibold"
+            style={{
+              color:
+                source === 'live'
+                  ? 'var(--color-status-success)'
+                  : 'var(--color-text-secondary)',
+            }}
+          >
+            <span
+              aria-hidden="true"
+              className="h-2 w-2 rounded-full"
+              style={{
+                backgroundColor:
+                  source === 'live'
+                    ? 'var(--color-status-success)'
+                    : 'var(--color-status-warning)',
+              }}
+            />
+            <span>
+              {isLoading
+                ? 'Checking backend...'
+                : source === 'live' && backendResult
+                  ? `Live (${backendResult.detection.engine})`
+                  : isAuthenticated
+                    ? 'DEMO DATA: backend offline'
+                    : 'DEMO DATA: sign in for live API'}
+            </span>
+          </span>
+          {source === 'fallback' && isAuthenticated && !isLoading && (
+            <button
+              type="button"
+              onClick={retry}
+              className="rounded-full border border-border-subtle bg-bg-card px-3 py-1 text-xs font-semibold text-accent-primary hover:bg-bg-secondary"
+            >
+              Retry
+            </button>
+          )}
+        </div>
       </section>
+
+      {error && (
+        <div className="rounded-xl border border-border-subtle bg-bg-card px-4 py-2.5 text-xs font-medium text-status-warning">
+          Backend analysis notice: {error}
+        </div>
+      )}
 
       {/* Scenario & Mandate Switcher */}
       <section className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-panel)] border border-border-subtle bg-bg-card p-3.5 shadow-[var(--shadow-panel)]">
@@ -297,7 +423,7 @@ export function InvestigationPage() {
               <span>Missing Data & Prototype Limitations</span>
             </div>
             <ul className="mt-2 space-y-1.5">
-              {missingData.map((item) => (
+              {effectiveMissingData.map((item) => (
                 <li
                   key={item}
                   className="flex items-start gap-2 text-xs leading-relaxed text-text-secondary"
@@ -308,6 +434,32 @@ export function InvestigationPage() {
               ))}
             </ul>
           </div>
+
+          {/* Entity Graph Signals & Unconfirmed Candidates */}
+          {backendResult &&
+            (backendResult.detection.entity_graph_signals.length > 0 ||
+              backendResult.detection.linked_case_candidates.length > 0) &&
+            !isLinkedBlocked && (
+              <div className="rounded-xl border border-border-subtle bg-bg-secondary/50 p-4 space-y-2">
+                <div className="text-xs font-bold uppercase tracking-wide text-text-primary">
+                  Entity Relationship Signals & Unconfirmed Candidates (relationship ≠ confirmed fraud)
+                </div>
+                {backendResult.detection.entity_graph_signals.length > 0 && (
+                  <ul className="space-y-1 text-xs text-text-secondary font-mono">
+                    {backendResult.detection.entity_graph_signals.map((sig) => (
+                      <li key={sig}>• {sig}</li>
+                    ))}
+                  </ul>
+                )}
+                {backendResult.detection.linked_case_candidates.length > 0 && (
+                  <ul className="space-y-1 text-xs text-text-secondary font-mono">
+                    {backendResult.detection.linked_case_candidates.map((cand) => (
+                      <li key={cand}>→ {cand}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
 
           {/* Suggested Action & Guardrails */}
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border-subtle bg-bg-secondary/60 px-4 py-3">
@@ -321,6 +473,12 @@ export function InvestigationPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
+              {backendResult?.detection.restraint_applied && (
+                <span className="inline-flex items-center gap-1.5 rounded-lg border border-border-subtle bg-bg-card px-2.5 py-1 text-xs font-semibold text-accent-primary">
+                  Restraint Applied
+                </span>
+              )}
+
               <span
                 className="inline-flex items-center gap-1.5 rounded-lg border border-border-subtle bg-bg-card px-2.5 py-1 text-xs font-semibold"
                 style={{
@@ -338,11 +496,117 @@ export function InvestigationPage() {
               <span className="inline-flex items-center gap-1.5 rounded-lg border border-border-subtle bg-bg-card px-2.5 py-1 text-xs font-semibold text-text-secondary">
                 <ShieldCheck className="h-3.5 w-3.5 text-accent-primary" />
                 {analysis.recovery_ring_eligible
-                  ? 'Recovery Ring Eligible'
-                  : 'Recovery Ring Not Needed'}
+                  ? 'Escalation Recommended'
+                  : 'Escalation Not Recommended'}
               </span>
             </div>
           </div>
+
+          {/* Live Human-Approved Recovery Ring Escalation Workflow */}
+          {backendResult && (
+            <div className="rounded-xl border border-border-subtle bg-bg-secondary/40 p-4 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="text-xs font-bold uppercase tracking-wide text-text-primary">
+                  Live Human Approval & Simulated Recovery Ring Handoff
+                </div>
+                <span className="font-mono text-[11px] text-text-secondary">
+                  analysis_id: {backendResult.analysis_id}
+                </span>
+              </div>
+
+              {!consent.share && (
+                <ConsentBlockedNotice message="Consent 'share' is off. Backend POST /escalations will reject escalation with HTTP 403 until share consent is granted." />
+              )}
+
+              {!approvalInfo && !escalationResult && (
+                <button
+                  type="button"
+                  disabled={isEscalating}
+                  onClick={handleRequestApproval}
+                  className="rounded-xl border border-border-subtle bg-bg-card px-3.5 py-2 text-xs font-semibold text-text-primary hover:bg-bg-secondary disabled:opacity-50"
+                >
+                  {isEscalating
+                    ? 'Requesting...'
+                    : '1. Request Single-Use Approval Token'}
+                </button>
+              )}
+
+              {approvalInfo && !escalationResult && (
+                <div className="space-y-2.5 rounded-xl border border-border-subtle bg-bg-card p-3 text-xs">
+                  <div className="font-semibold text-text-primary">
+                    Approval Token Issued (Single-Use)
+                  </div>
+                  <div className="font-mono text-[11px] text-text-secondary break-all">
+                    {approvalInfo.approval_token} (expires: {approvalInfo.expires_at})
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <select
+                      aria-label="Intake language"
+                      value={intakeLang}
+                      onChange={(e) =>
+                        setIntakeLang(
+                          e.target.value as 'en' | 'hi' | 'bn' | 'ta' | 'te' | 'mr',
+                        )
+                      }
+                      className="h-8 rounded-lg border border-border-subtle bg-bg-secondary px-2 text-xs text-text-primary"
+                    >
+                      <option value="en">en</option>
+                      <option value="hi">hi</option>
+                      <option value="bn">bn</option>
+                      <option value="ta">ta</option>
+                      <option value="te">te</option>
+                      <option value="mr">mr</option>
+                    </select>
+                    <input
+                      type="text"
+                      value={reviewerNote}
+                      onChange={(e) => setReviewerNote(e.target.value)}
+                      placeholder="Reviewer note (optional)"
+                      className="h-8 flex-1 min-w-[180px] rounded-lg border border-border-subtle bg-bg-secondary px-2.5 text-xs text-text-primary"
+                    />
+                    <button
+                      type="button"
+                      disabled={isEscalating}
+                      onClick={handleConfirmEscalation}
+                      className="rounded-lg bg-accent-primary px-3 py-1.5 font-semibold text-text-on-accent hover:opacity-90 disabled:opacity-50"
+                    >
+                      {isEscalating
+                        ? 'Submitting...'
+                        : '2. Confirm Human Approval & Escalate'}
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {escalationError && (
+                <p className="text-xs font-medium text-status-danger">
+                  Escalation blocked: {escalationError}
+                </p>
+              )}
+
+              {escalationResult && (
+                <div className="space-y-2 rounded-xl border border-border-subtle bg-bg-card p-3 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-bold text-status-success">
+                      Recovery Ring Case Created: {escalationResult.recovery_case_ref}
+                    </span>
+                    <span className="font-mono text-[11px] text-text-secondary">
+                      {escalationResult.recovery_ring.bridge_mode} · rank:{' '}
+                      {escalationResult.recovery_ring.recoverability_rank}
+                    </span>
+                  </div>
+                  <div className="text-text-secondary">
+                    UTR check: {escalationResult.recovery_ring.utr_check.status} ·
+                    FIFO hops: {escalationResult.recovery_ring.fifo_trace.hop_count ?? 0} ·
+                    Allowed scopes: {escalationResult.allowed_scopes.join(', ')}
+                  </div>
+                  <p className="text-[11px] text-text-secondary">
+                    {escalationResult.recovery_ring.guardrail_notice}
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Action Buttons */}
           <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
