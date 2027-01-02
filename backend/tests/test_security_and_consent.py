@@ -62,6 +62,8 @@ def test_exact_contract_six_field_payload_and_history_baseline(
     )
     assert first.status_code == 200, first.text
     assert first.json()["alert_level"] == "normal"
+    assert first.json()["decision"] == "allow"
+    assert first.json()["requires_human_approval"] is False
 
     # 2. Sudden jump to INR 799 on the same mandate triggers high_review from SQLite history
     jump = client.post(
@@ -81,6 +83,7 @@ def test_exact_contract_six_field_payload_and_history_baseline(
 
     expected_keys = {
         "alert_level",
+        "decision",
         "risk_score",
         "confidence",
         "reason_codes",
@@ -91,6 +94,7 @@ def test_exact_contract_six_field_payload_and_history_baseline(
     }
     assert expected_keys.issubset(body.keys())
     assert body["alert_level"] == "high_review"
+    assert body["decision"] == "recommend_decline"
     assert body["requires_human_approval"] is True
     assert body["recovery_ring_eligible"] is True
     assert any("Amount jump" in code for code in body["reason_codes"])
@@ -118,7 +122,7 @@ def test_all_five_demo_scenarios_and_restraint(
         assert resp.status_code == 200, f"{scenario_key}: {resp.text}"
         body = resp.json()
         assert body["alert_level"] == expected_level
-        assert body["requires_human_approval"] is True
+        assert body["requires_human_approval"] is (expected_level != "normal")
 
         if scenario_key == "E_false_positive":
             assert body["recovery_ring_eligible"] is False
@@ -344,6 +348,7 @@ def test_ps2_trial_to_paid_jump_recommends_decline(
     body = resp.json()
     assert body["decision"] == "recommend_decline"
     assert body["alert_level"] == "high_review"
+    assert body["requires_human_approval"] is True
     assert any("trial" in code.lower() for code in body["reason_codes"])
 
 
@@ -371,6 +376,7 @@ def test_ps2_3am_post_salary_retry_loop(
     body = resp.json()
     assert body["decision"] == "recommend_decline"
     assert body["alert_level"] == "high_review"
+    assert body["requires_human_approval"] is True
     assert any("salary" in code.lower() for code in body["reason_codes"])
 
 
@@ -398,6 +404,7 @@ def test_ps2_critical_bills_never_recommend_decline_on_variance(
         body = resp.json()
         assert body["decision"] == "hold_for_approval"
         assert body["decision"] != "recommend_decline"
+        assert body["requires_human_approval"] is True
         assert body["recovery_ring_eligible"] is False
         assert any(category in item.lower() for item in body["counter_evidence"])
 
@@ -426,4 +433,45 @@ def test_pre_detection_consent_stripping_for_link_scope(
     body = resp.json()
     assert body["alert_level"] == "normal"
     assert body["decision"] == "allow"
+    assert body["requires_human_approval"] is False
     assert not any("shared downstream" in code.lower() for code in body["reason_codes"])
+
+
+def test_scenario_b_repeated_calls_do_not_poison_baseline(
+    client: TestClient,
+    user_headers: dict[str, str],
+) -> None:
+    payload = {
+        "user_id": "u_101",
+        "mandate_id": "m_501",
+        "merchant_id": "merch_streamx",
+        "amount_inr": 799.0,
+        "timestamp": "2027-01-03T18:30:00Z",
+        "consent": {"trace": True, "share": False, "link": False},
+    }
+    for attempt in range(3):
+        resp = client.post("/analyze", json=payload, headers=user_headers)
+        assert resp.status_code == 200, f"attempt {attempt + 1}: {resp.text}"
+        body = resp.json()
+        assert body["alert_level"] == "high_review"
+        assert body["decision"] == "recommend_decline"
+        assert body["risk_score"] >= 0.70
+        assert body["requires_human_approval"] is True
+        assert any("Amount jump" in code and "199" in code for code in body["reason_codes"])
+
+
+def test_allow_decision_sets_requires_human_approval_false(
+    client: TestClient,
+    user_headers: dict[str, str],
+) -> None:
+    presets = client.get("/analyze/presets", headers=user_headers).json()
+    resp = client.post(
+        "/analyze",
+        json=presets["A_normal"]["payload"],
+        headers=user_headers,
+    )
+    assert resp.status_code == 200, resp.text
+    body = resp.json()
+    assert body["decision"] == "allow"
+    assert body["alert_level"] == "normal"
+    assert body["requires_human_approval"] is False

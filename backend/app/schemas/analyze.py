@@ -63,7 +63,7 @@ class AnalyzeResponse(BaseModel):
     reason_codes: list[str]
     counter_evidence: list[str]
     suggested_action: str
-    requires_human_approval: bool = True
+    requires_human_approval: bool
     recovery_ring_eligible: bool
 
     # Additive backend metadata for escalation & audit linking

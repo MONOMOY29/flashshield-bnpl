@@ -197,15 +197,21 @@ def _scope_event_for_detection(
 
 def _to_analyze_response(record: AnalysisRecord) -> AnalyzeResponse:
     result = json.loads(record.analysis_result_json)
+    decision = result.get("decision", "hold_for_approval")
+    requires_human_approval = (
+        False
+        if decision == "allow"
+        else bool(result.get("requires_human_approval", True))
+    )
     return AnalyzeResponse(
         alert_level=result["alert_level"],
-        decision=result.get("decision", "hold_for_approval"),
+        decision=decision,
         risk_score=result["risk_score"],
         confidence=result["confidence"],
         reason_codes=result["reason_codes"],
         counter_evidence=result["counter_evidence"],
         suggested_action=result["suggested_action"],
-        requires_human_approval=True,
+        requires_human_approval=requires_human_approval,
         recovery_ring_eligible=bool(result["recovery_ring_eligible"]),
         analysis_id=record.id,
         engine=result.get("engine", "backend_fallback_rules_v1"),
@@ -219,12 +225,14 @@ def _load_mandate_history(
     mandate_id: str,
     owner_user_id: str,
 ) -> list[dict[str, Any]]:
+    """Load only clean/approved historical debits so flagged anomalies cannot poison baselines."""
     prior_rows = (
         db.execute(
             select(AnalysisRecord)
             .where(
                 AnalysisRecord.mandate_id == mandate_id,
                 AnalysisRecord.user_id == owner_user_id,
+                AnalysisRecord.decision.in_(("allow", "normal")),
             )
             .order_by(asc(AnalysisRecord.created_at))
             .limit(50)

@@ -144,6 +144,7 @@ def _apply_critical_bill_guardrail(
         "decision": decision,
         "counter_evidence": counter_evidence,
         "restraint_applied": restraint_applied,
+        "requires_human_approval": decision != "allow",
         "recovery_ring_eligible": False,
         "suggested_action": suggested_action,
     }
@@ -325,6 +326,7 @@ def _fallback_score_mandate_event(
         alert_level = "normal"
 
     decision = _derive_decision(alert_level, restraint_applied)
+    requires_human_approval = decision != "allow"
     recovery_ring_eligible = alert_level == "high_review" and not restraint_applied
 
     result = {
@@ -338,7 +340,7 @@ def _fallback_score_mandate_event(
         "suggested_action": _suggested_action_for(
             alert_level, decision, restraint_applied
         ),
-        "requires_human_approval": True,
+        "requires_human_approval": requires_human_approval,
         "recovery_ring_eligible": recovery_ring_eligible,
         "restraint_applied": restraint_applied,
         "entity_graph_signals": entity_graph_signals,
@@ -363,6 +365,11 @@ def run_detection(
             if raw_decision in VALID_DECISIONS
             else _derive_decision(alert_level, restraint_applied)
         )
+        requires_human_approval = (
+            False
+            if decision == "allow"
+            else bool(external.get("requires_human_approval", True))
+        )
         result = {
             "engine": str(external.get("engine") or "data_ml_detect"),
             "alert_level": alert_level,
@@ -375,7 +382,7 @@ def run_detection(
                 external.get("suggested_action")
                 or _suggested_action_for(alert_level, decision, restraint_applied)
             ),
-            "requires_human_approval": True,
+            "requires_human_approval": requires_human_approval,
             "recovery_ring_eligible": bool(
                 external.get("recovery_ring_eligible", alert_level == "high_review")
             ),
