@@ -6,7 +6,6 @@ from sqlalchemy.orm import Session
 from app.schemas.consent import ConsentFlags, ConsentGateResult
 from app.services.audit import append_audit_log
 
-# Fields that must NEVER leave backend/, regardless of consent flags (prototype guardrails)
 FORBIDDEN_GUARDRAIL_FIELDS = frozenset(
     {
         "upi_pin",
@@ -18,16 +17,13 @@ FORBIDDEN_GUARDRAIL_FIELDS = frozenset(
     }
 )
 
-# Fields strictly gated by consent.trace (UTR check & FIFO trace)
 TRACE_EVENT_FIELDS = (
     "utr_number",
-    "debit_amount",
+    "amount_inr",
     "baseline_amount",
-    "debit_timestamp",
-    "recent_debits",
+    "timestamp",
 )
 
-# Fields strictly gated by consent.link (Entity graph & linked fraud rings)
 LINK_EVENT_FIELDS = (
     "shared_payees",
     "linked_urls",
@@ -59,12 +55,10 @@ def build_scoped_context(
     allowed_scopes, denied_scopes = _split_scopes(consent)
     stripped_fields: list[str] = []
 
-    # Record any forbidden guardrail fields present in input so they are visibly dropped
     for forbidden in sorted(FORBIDDEN_GUARDRAIL_FIELDS):
         if forbidden in raw_event or forbidden in analysis_result:
             stripped_fields.append(f"guardrail:{forbidden}")
 
-    # Without explicit `share` consent, nothing may be shared externally
     if not consent.share:
         return ConsentGateResult(
             allowed_scopes=allowed_scopes,
@@ -78,7 +72,6 @@ def build_scoped_context(
             scoped_payload={},
         )
 
-    # Base mandate + merchant + explainability context (authorized by share=True)
     scoped_payload: dict[str, Any] = {
         "consent_scopes": allowed_scopes,
         "mandate_context": {
@@ -93,12 +86,12 @@ def build_scoped_context(
             "merchant_category": raw_event.get("merchant_category"),
         },
         "detection_summary": {
+            "alert_level": analysis_result.get("alert_level"),
             "risk_score": analysis_result.get("risk_score"),
-            "confidence_score": analysis_result.get("confidence_score"),
-            "decision": analysis_result.get("decision"),
-            "signals": analysis_result.get("signals", []),
+            "confidence": analysis_result.get("confidence"),
+            "reason_codes": analysis_result.get("reason_codes", []),
             "counter_evidence": analysis_result.get("counter_evidence", []),
-            "missing_data_flags": analysis_result.get("missing_data_flags", []),
+            "suggested_action": analysis_result.get("suggested_action"),
         },
         "guardrails": {
             "live_bank_api": False,
@@ -108,7 +101,6 @@ def build_scoped_context(
         },
     }
 
-    # Gate 2: trace (UTR verification & FIFO debit history)
     if consent.trace:
         scoped_payload["trace_context"] = {
             field: raw_event[field]
@@ -120,7 +112,6 @@ def build_scoped_context(
             if field in raw_event and raw_event[field] is not None:
                 stripped_fields.append(f"trace:{field}")
 
-    # Gate 3: link (Cross-case entity graph & shared payee indicators)
     if consent.link:
         link_context: dict[str, Any] = {
             field: raw_event[field]

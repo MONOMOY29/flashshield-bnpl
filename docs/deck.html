@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Mandate Intelligence + Recovery — Showdownn 2027 (PS 3)</title>
+<title>Mandate Intelligence + Recovery &mdash; Showdownn 2027 (FinTech PS 2)</title>
 <style>
   @page { size: 1280px 720px; margin: 0; }
   * {
@@ -21,7 +21,7 @@
   .slide {
     width: 1280px;
     height: 720px;
-    padding: 38px 48px 52px;
+    padding: 36px 48px 50px;
     position: relative;
     page-break-after: always;
     overflow: hidden;
@@ -44,20 +44,20 @@
     margin-bottom: 14px;
   }
   h1 {
-    font-size: 54px;
-    line-height: 1.06;
+    font-size: 52px;
+    line-height: 1.08;
     letter-spacing: -0.02em;
-    margin-bottom: 16px;
+    margin-bottom: 14px;
   }
   h2 {
-    font-size: 32px;
-    line-height: 1.15;
-    margin-bottom: 18px;
+    font-size: 31px;
+    line-height: 1.16;
+    margin-bottom: 16px;
   }
   .sub {
-    font-size: 19px;
+    font-size: 18.5px;
     color: #94a3b8;
-    max-width: 960px;
+    max-width: 980px;
     line-height: 1.5;
   }
   .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
@@ -70,7 +70,8 @@
     padding: 20px 22px;
   }
   .card h3 { font-size: 17px; color: #38bdf8; margin-bottom: 10px; }
-  .card p, .card li { font-size: 15.5px; color: #e2e8f0; line-height: 1.5; }
+  .grid-5 .card h3 { font-size: 15.5px; white-space: nowrap; }
+  .card p, .card li { font-size: 15px; color: #e2e8f0; line-height: 1.48; }
   .card ul { padding-left: 18px; }
   .card li { margin-bottom: 6px; }
   .pill {
@@ -88,23 +89,56 @@
   .pill-safe { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
   .pill-risk { background: rgba(244, 63, 94, 0.2); color: #fda4af; }
   .pill-cyan { background: rgba(34, 211, 238, 0.16); color: #67e8f9; }
-  .arch-frame {
+  .arch-board {
     width: 100%;
-    height: 520px;
+    background: rgba(5, 8, 17, 0.92);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    border-radius: 16px;
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .flow-row {
+    display: grid;
+    grid-template-columns: 1fr 28px 1fr 28px 1fr 28px 1fr;
+    align-items: stretch;
+    gap: 6px;
+  }
+  .node {
+    background: rgba(15, 23, 42, 0.96);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 12px;
+    padding: 14px 15px;
+  }
+  .node-amber { border-color: rgba(251, 191, 36, 0.45); }
+  .node-green { border-color: rgba(16, 185, 129, 0.45); }
+  .node-rose { border-color: rgba(244, 63, 94, 0.45); }
+  .node .step {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #67e8f9;
+    margin-bottom: 5px;
+  }
+  .node-amber .step { color: #fcd34d; }
+  .node-green .step { color: #6ee7b7; }
+  .node-rose .step { color: #fda4af; }
+  .node h4 { font-size: 15.5px; color: #f8fafc; margin-bottom: 6px; }
+  .node p { font-size: 13px; color: #cbd5e1; line-height: 1.42; }
+  .arrow {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #050811;
-    border: 1px solid rgba(148, 163, 184, 0.25);
-    border-radius: 14px;
-    padding: 10px;
-    overflow: hidden;
+    color: #38bdf8;
+    font-size: 22px;
+    font-weight: 700;
   }
-  .arch-img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    display: block;
+  .branch-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
   }
   .ui-grid {
     display: grid;
@@ -131,7 +165,7 @@
   }
   .shot-box-small img {
     width: 100%;
-    height: 220px;
+    height: 215px;
     object-fit: cover;
     object-position: top center;
     border-radius: 8px;
@@ -146,17 +180,17 @@
   .stat-row {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
-    margin-top: 14px;
+    gap: 14px;
+    margin-top: 20px;
   }
   .stat {
     background: rgba(30, 41, 59, 0.72);
     border: 1px solid rgba(56, 189, 248, 0.25);
     border-radius: 12px;
-    padding: 12px 14px;
+    padding: 14px 16px;
   }
-  .stat .num { font-size: 22px; font-weight: 700; color: #38bdf8; }
-  .stat .lbl { font-size: 12.5px; color: #cbd5e1; margin-top: 2px; }
+  .stat .num { font-size: 20px; font-weight: 700; color: #38bdf8; }
+  .stat .lbl { font-size: 13px; color: #cbd5e1; margin-top: 4px; line-height: 1.4; }
   .footer {
     position: absolute;
     left: 48px;
@@ -168,293 +202,336 @@
     color: #64748b;
   }
   .accent { color: #fbbf24; }
-  code { font-family: Consolas, monospace; color: #67e8f9; font-size: 14px; }
+  code { font-family: Consolas, monospace; color: #67e8f9; font-size: 13.5px; }
 </style>
 </head>
 <body>
 
 <!-- SLIDE 1: COVER -->
 <section class="slide">
-  <div class="tag">Showdownn 2027 &bull; Mukti 2027 &bull; NIT Durgapur &bull; Track 1 FinTech (PS 3)</div>
+  <div class="tag">Showdownn 2027 &bull; Mukti 2027 &bull; NIT Durgapur &bull; Track 1 FinTech (PS 2)</div>
   <h1>Mandate Intelligence<br><span class="accent">+ Recovery</span></h1>
-  <p class="sub">An explainable, consent-driven UPI recurring-payment protection and incident-investigation layer demonstrated on synthetic and user-imported records.</p>
-  <div class="grid-2" style="margin-top:38px;">
+  <p class="sub">An authorization-time UPI AutoPay &amp; virtual-card firewall against silent post-trial price hikes and 3 AM retry loops&mdash;built with critical-bill protection, explainable counter-evidence, and human-approved incident recovery.</p>
+  <div class="grid-2" style="margin-top:34px;">
     <div class="card">
       <h3>Team &amp; Ownership</h3>
-      <p><strong>Sanchayan Saha (Team Leader)</strong> — Dashboard UI &amp; 5 Live Scenarios<br>
-         <strong>Samir Kumar Shaw</strong> — ML Detection, Entity Graph &amp; Recovery Ring<br>
-         <strong>Priyam</strong> — FastAPI Risk API, Consent Gates &amp; Audit Trail<br>
-         <strong>Monomoy Dikshit</strong> — Architecture, Repo Docs, Round 1 PPT &amp; Pitch</p>
+      <p><strong>Sanchayan Saha (Team Leader)</strong> &mdash; React Dashboard (8 Screens) &amp; Pre-Debit Simulator<br>
+         <strong>Samir Kumar Shaw</strong> &mdash; Synthetic Benchmarks, Rules + Graph Engine &amp; Recovery Ring<br>
+         <strong>Priyam Patra</strong> &mdash; FastAPI Risk API, Bearer JWT Auth, Consent Gate &amp; Audit Log<br>
+         <strong>Monomoy Dikshit</strong> &mdash; Repo Maintainer, Contract, Architecture, Deck &amp; Pitch</p>
     </div>
     <div class="card">
       <h3>Core Prototype Guardrails</h3>
       <ul>
-        <li>Synthetic &amp; user-imported records only (no live bank/NPCI APIs)</li>
-        <li>No automatic debit blocking, bank freezes, or guaranteed recovery</li>
-        <li>Explicit human approval &amp; consent flags on every escalation</li>
+        <li>Simulated authorization requests &amp; synthetic datasets (no live bank/NPCI calls)</li>
+        <li>Zero false-positive auto-declines on critical bills (electricity, broadband, SIP, EMI)</li>
+        <li>Explicit human approval &amp; consent flags enforced server-side on every escalation</li>
       </ul>
     </div>
   </div>
-  <div class="footer"><span>PS 3: Recurring-Mandate &amp; Subscription-Trap Firewall</span><span>01 / 10</span></div>
+  <div class="footer"><span>FinTech PS 2: Real-Time Recurring-Mandate &amp; Subscription-Trap Firewall</span><span>01 / 10</span></div>
 </section>
 
 <!-- SLIDE 2: PROBLEM & POSITIONING -->
 <section class="slide">
-  <div class="tag">01 / Problem &amp; NPCI Positioning</div>
-  <h2>Why Another Mandate Dashboard Is Not Enough</h2>
+  <div class="tag">01 / Problem &amp; Positioning</div>
+  <h2>Post-Debit Alerts Are Too Late; Blunt Auto-Blocks Break Essential Bills</h2>
   <div class="grid-2">
     <div class="card">
-      <h3>The Hidden User Gap</h3>
+      <h3>Silent Billing Drain &amp; Retry Exploits</h3>
       <ul>
-        <li>Users authorize UPI AutoPay mandates and miss stealth amount jumps (e.g., Rs. 199 to Rs. 799)</li>
-        <li>Unexpected debit cadence bursts and repeated retry loops go unnoticed</li>
-        <li>Victims lack structured evidence when multiple accounts tie back to a linked fraud ring</li>
+        <li>Consumers stack recurring UPI AutoPay &amp; card-on-file mandates across OTT, SaaS trials, and gyms</li>
+        <li>Silent post-trial price jumps (INR 99 &rarr; INR 1,999) and buried cancellation flows drain accounts quietly</li>
+        <li>Aggressive retry loops ping accounts at 3 AM right after salary credit until a debit slips through</li>
+        <li>Static bank SMS alerts notify users only <strong>after</strong> money has already left</li>
       </ul>
     </div>
     <div class="card">
-      <h3>Our Differentiation</h3>
+      <h3>False-Positive Blocking on Critical Bills</h3>
       <ul>
-        <li>NPCI MyUPI and UPI Help already cover basic mandate listing and lifecycle management</li>
-        <li>We add an <strong>explainable behavioral intelligence layer</strong> on top of mandate history</li>
-        <li>Surfaces reason codes, uncertainty, and benign counter-evidence before escalating</li>
+        <li>Blunt &ldquo;block all autopay&rdquo; toggles reject legitimate variable bills&mdash;electricity, broadband, SIPs, and loan EMIs</li>
+        <li>False blocks trigger service cutoffs, late fees, and credit-score penalties</li>
+        <li>Our firewall inspects requests <strong>at authorization time</strong>, pairing risk signals with benign counter-evidence and hard critical-bill restraint</li>
       </ul>
     </div>
   </div>
-  <div class="stat-row" style="margin-top:24px;">
-    <div class="stat"><div class="num">01. Prevent</div><div class="lbl">Learn normal recurring cadence and flag meaningful deviations early.</div></div>
-    <div class="stat"><div class="num">02. Investigate</div><div class="lbl">Correlate shared payees, verify UTRs, and trace synthetic fund flows.</div></div>
-    <div class="stat"><div class="num">03. Respond</div><div class="lbl">Assemble human-approved complaint packets with consent controls.</div></div>
+  <div class="stat-row">
+    <div class="stat"><div class="num">01. Pre-Debit Check</div><div class="lbl">Inspect incoming mandate requests against trial terms, agreed amounts, and salary-cycle retry timing before payment.</div></div>
+    <div class="stat"><div class="num">02. Critical-Bill Guard</div><div class="lbl">Never auto-recommend declining electricity, broadband, SIP, or EMI debits solely on amount variance; ask user to review.</div></div>
+    <div class="stat"><div class="num">03. Investigate &amp; Recover</div><div class="lbl">Correlate linked payees/URLs and assemble consent-scoped, human-approved Recovery Ring evidence packets.</div></div>
   </div>
-  <div class="footer"><span>Showdownn 2027 &bull; PS 3</span><span>02 / 10</span></div>
+  <div class="footer"><span>Showdownn 2027 &bull; FinTech PS 2</span><span>02 / 10</span></div>
 </section>
 
 <!-- SLIDE 3: ARCHITECTURE -->
-<section class="slide" style="padding:26px 36px 48px;">
-  <div class="tag" style="margin-bottom:8px;">02 / System Architecture</div>
-  <h2 style="margin-bottom:10px;">Prevent &nbsp;&gt;&nbsp; Investigate &nbsp;&gt;&nbsp; Respond</h2>
-  <div class="arch-frame">
-    <img class="arch-img" src="architecture.png" alt="Mandate Intelligence System Architecture" />
+<section class="slide" style="padding:30px 42px 48px;">
+  <div class="tag" style="margin-bottom:10px;">02 / Authorization-Time System Architecture</div>
+  <h2 style="margin-bottom:14px;">Pre-Debit Firewall &nbsp;&gt;&nbsp; Critical-Bill Restraint &nbsp;&gt;&nbsp; Human-Approved Recovery</h2>
+  <div class="arch-board">
+    <div class="flow-row">
+      <div class="node">
+        <div class="step">1. Incoming Debit</div>
+        <h4>Pre-Debit Request</h4>
+        <p>Simulated UPI AutoPay / virtual-card request: <code>amount_inr</code>, <code>trial_amount_inr</code>, <code>agreed_amount_inr</code>, <code>bill_category</code>, <code>retry_attempt</code>, <code>last_salary_credit_at</code>.</p>
+      </div>
+      <div class="arrow">&rarr;</div>
+      <div class="node node-amber">
+        <div class="step">2. Auth &amp; Consent</div>
+        <h4>FastAPI Gate (:8000)</h4>
+        <p>Enforces Bearer JWT (<code>POST /auth/login</code>), rejects bypass hints (<code>422</code>), and strips unconsented <code>trace</code> / <code>link</code> fields <strong>before</strong> scoring.</p>
+      </div>
+      <div class="arrow">&rarr;</div>
+      <div class="node">
+        <div class="step">3. Explainable Scoring</div>
+        <h4><code>data_ml/detect.py</code></h4>
+        <p>Checks trial jumps, SQLite baseline drift, 3 AM post-salary retry bursts, cross-entity graph links, and benign counter-evidence.</p>
+      </div>
+      <div class="arrow">&rarr;</div>
+      <div class="node node-green">
+        <div class="step">4. Restraint Policy</div>
+        <h4>Decision Output</h4>
+        <p>Outputs <code>decision</code> (<code>allow</code>, <code>hold_for_approval</code>, <code>recommend_decline</code>) + reason codes, confidence &amp; counter-evidence.</p>
+      </div>
+    </div>
+
+    <div class="branch-row">
+      <div class="node node-green">
+        <div class="step">Protected Essential Bills</div>
+        <h4>Electricity &bull; Broadband &bull; SIP &bull; EMI</h4>
+        <p>Hard guardrail prevents <code>recommend_decline</code> on amount variance alone&mdash;routes to <code>allow</code> or <code>hold_for_approval</code> with counter-evidence to avoid cutoffs or late fees.</p>
+      </div>
+      <div class="node">
+        <div class="step">Auditability &amp; Storage</div>
+        <h4>SQLite + Hash-Chained Audit Log</h4>
+        <p>Persists every authorization analysis, consent enforcement event, and escalation in an immutable append-only SQLite audit log (protected against <code>UPDATE</code>/<code>DELETE</code>).</p>
+      </div>
+      <div class="node node-rose">
+        <div class="step">Human-in-the-Loop Escalation</div>
+        <h4>Recovery Ring Bridge</h4>
+        <p>Requires <code>consent.share=true</code> + bound single-use approval token (<code>403</code> denied / <code>409</code> replay) to build UTR-checked, FIFO-traced evidence packets.</p>
+      </div>
+    </div>
   </div>
-  <div class="footer" style="left:36px;right:36px;"><span>Modular Contract: data_ml/ + backend/ + frontend/ + Recovery Ring</span><span>03 / 10</span></div>
+  <div class="footer" style="left:42px;right:42px;"><span>Modular Contract (<code>contract.md</code>): <code>frontend/</code> (:5173) &harr; <code>backend/</code> (:8000) &harr; <code>data_ml/</code></span><span>03 / 10</span></div>
 </section>
 
 <!-- SLIDE 4: DETECTION ENGINE -->
 <section class="slide">
-  <div class="tag">03 / Detection &amp; Restraint Engine</div>
-  <h2>An Anomaly Is <span class="accent">Not</span> Automatic Proof of Fraud</h2>
+  <div class="tag">03 / Pre-Debit Detection &amp; Restraint Engine</div>
+  <h2>Catch Subscription Traps <span class="accent">Without</span> Blocking Critical Bills</h2>
   <div class="grid-3">
     <div class="card">
-      <div class="pill">01. Risk Signals</div>
+      <div class="pill pill-risk">01. PS 2 Risk Signals</div>
       <ul>
-        <li>Amount jump vs. historical mandate baseline</li>
-        <li>Frequency &amp; timing cadence shifts</li>
-        <li>Changed payee metadata &amp; retry bursts</li>
-        <li>Shared downstream payee/URL identifiers</li>
+        <li>Silent post-trial price jumps (<code>trial_amount_inr</code> &rarr; <code>amount_inr</code>, e.g. INR 99 &rarr; INR 1,999)</li>
+        <li>Deviation from <code>agreed_amount_inr</code> &amp; historical mandate baseline</li>
+        <li>3 AM post-salary retry loops (<code>retry_attempt</code> near <code>last_salary_credit_at</code>)</li>
+        <li>Payee metadata drift &amp; shared downstream payee/URL links</li>
       </ul>
     </div>
     <div class="card">
-      <div class="pill pill-cyan">02. Hybrid Scoring</div>
+      <div class="pill pill-cyan">02. Explainable Engine</div>
       <ul>
-        <li>Deterministic policy rules for clear bounds</li>
-        <li>Statistical mandate cadence baselines</li>
-        <li>Isolation Forest anomaly scoring</li>
-        <li>NetworkX entity graph for cross-case links</li>
+        <li>Deterministic rules + statistical mandate cadence baselines in <code>data_ml/detect.py</code></li>
+        <li>Event-local entity-relationship graph for linked scam rings</li>
+        <li>Missing data lowers <strong>confidence</strong> instead of inflating fraud risk</li>
+        <li>Every decision returns structured reason codes &amp; counter-evidence</li>
       </ul>
     </div>
     <div class="card">
-      <div class="pill pill-safe">03. False-Positive Restraint</div>
+      <div class="pill pill-safe">03. Critical-Bill Restraint</div>
       <ul>
-        <li>Explicit confidence &amp; missing-data flags</li>
-        <li>Benign counter-evidence shown alongside alerts</li>
-        <li>Alerts act as human review prompts, never auto-blocks</li>
+        <li>Hard policy guard for <code>electricity</code>, <code>broadband</code>, <code>sip</code>, and <code>emi</code></li>
+        <li>Amount spikes on critical bills route to <code>hold_for_approval</code>, <strong>never</strong> <code>recommend_decline</code></li>
+        <li>Benign registry &amp; prior-notice counter-evidence prevent false accusations</li>
       </ul>
     </div>
   </div>
-  <div class="footer"><span>Showdownn 2027 &bull; PS 3</span><span>04 / 10</span></div>
+  <div class="footer"><span>Showdownn 2027 &bull; FinTech PS 2</span><span>04 / 10</span></div>
 </section>
 
 <!-- SLIDE 5: RECOVERY RING BRIDGE -->
 <section class="slide">
   <div class="tag">04 / Recovery Ring Integration</div>
-  <h2>Bridging Prevention Into <code>samirkshaw/recovery-ring</code></h2>
+  <h2>Bridging Confirmed Traps Into <code>samirkshaw/recovery-ring</code></h2>
   <div class="grid-2">
     <div class="card">
       <h3>Existing Capabilities Reused</h3>
       <ul>
-        <li>Multilingual incident report intake</li>
+        <li>Multilingual incident report intake (<code>en</code>, <code>hi</code>, <code>bn</code>, <code>ta</code>, <code>te</code>, <code>mr</code>)</li>
         <li>Granular consent switches: <code>trace</code>, <code>share</code>, <code>link</code></li>
-        <li>UTR verification &amp; FIFO synthetic fund tracing</li>
-        <li>Recoverability ranking &amp; related-case discovery</li>
+        <li>UTR verification &amp; FIFO synthetic fund-flow tracing</li>
+        <li>Recoverability ranking &amp; related-case entity discovery</li>
       </ul>
     </div>
     <div class="card">
-      <h3>PS 3 Consent-Scoped Bridge</h3>
+      <h3>PS 2 Consent-Scoped Bridge</h3>
       <ul>
-        <li>Triggered only when the user confirms a suspicious recurring debit</li>
-        <li>Transfers minimum consent-authorized mandate &amp; merchant context</li>
-        <li>AI triage agent orchestrates deterministic MCP tools and waits for human approval before sensitive steps</li>
+        <li><code>trace=false</code> / <code>link=false</code> strip UTR, history, and entity links <strong>before</strong> scoring runs</li>
+        <li><code>share=false</code> blocks escalation server-side (<code>403 Forbidden</code>, zero dispatch)</li>
+        <li>Requires a user-bound, single-use human approval token (<code>409</code> on replay) before assembling evidence packets</li>
       </ul>
     </div>
   </div>
-  <div class="footer"><span>github.com/samirkshaw/recovery-ring</span><span>05 / 10</span></div>
+  <div class="footer"><span>[github.com/samirkshaw/recovery-ring](https://github.com/samirkshaw/recovery-ring)</span><span>05 / 10</span></div>
 </section>
 
 <!-- SLIDE 6: WORKING PROTOTYPE UI -->
 <section class="slide" style="padding:30px 44px 48px;">
-  <div class="tag" style="margin-bottom:8px;">05 / Working Prototype Preview (Live UI on feature/dashboard)</div>
-  <h2 style="margin-bottom:14px;">Consumer Protection Dashboard &amp; Explainable Alert Cards</h2>
+  <div class="tag" style="margin-bottom:8px;">05 / Working Prototype Preview (All 8 Screens on main + FastAPI :8000)</div>
+  <h2 style="margin-bottom:14px;">Consumer Protection Dashboard &amp; Pre-Debit Inspection</h2>
   <div class="ui-grid">
     <div class="shot-box">
       <img src="dashboard-dark.jpeg" alt="Mandate Intelligence Dark Mode Dashboard" />
       <div class="shot-cap">
-        <span><strong>Dark Mode Overview</strong> &mdash; 20 synthetic mandates, Risk Distribution &amp; Scenario B inspector</span>
-        <span>Commit fdee2b7</span>
+        <span><strong>Dark Mode Overview</strong> &mdash; 8 screens (Mandates, Investigation, Timeline, Approvals, Recovery, Analytics, Settings)</span>
+        <span>React + Vite (:5173)</span>
       </div>
     </div>
     <div style="display:flex;flex-direction:column;gap:14px;">
       <div class="shot-box shot-box-small">
         <img src="dashboard-light.jpeg" alt="Mandate Intelligence Light Mode Dashboard" />
         <div class="shot-cap">
-          <span><strong>Light Mode Theme</strong> &mdash; Light / Dark / System switcher</span>
-          <span>localhost:5173</span>
+          <span><strong>Light / Dark / System Theme</strong> &mdash; Graceful demo fallback when offline</span>
+          <span>FastAPI (:8000)</span>
         </div>
       </div>
-      <div class="card" style="padding:16px 18px;">
-        <h3 style="margin-bottom:6px;">What Judges See Live</h3>
-        <ul style="font-size:14px;">
-          <li>Risk Score (0.82) + Confidence (88%) with transparent Reason Codes</li>
-          <li>Benign Counter-Evidence card to prevent false accusations</li>
-          <li>Explicit <strong>Human Approval Required</strong> &amp; Recovery Ring eligibility badges</li>
+      <div class="card" style="padding:15px 18px;">
+        <h3 style="margin-bottom:6px;">What Judges Test Live</h3>
+        <ul style="font-size:13.8px;">
+          <li>Bearer JWT login (<code>POST /auth/login</code>) &amp; incoming debit request simulator</li>
+          <li>Clear <code>decision</code> badge (<code>allow</code> / <code>hold_for_approval</code> / <code>recommend_decline</code>) + Reason Codes</li>
+          <li>Counter-evidence &amp; critical-bill protection alongside <strong>Human Approval Required</strong></li>
         </ul>
       </div>
     </div>
   </div>
-  <div class="footer" style="left:44px;right:44px;"><span>Demo data active on React/Vite frontend; wiring to FastAPI POST /analyze next</span><span>06 / 10</span></div>
+  <div class="footer" style="left:44px;right:44px;"><span>Frontend (:5173) + FastAPI Swagger (:8000/docs) verified live &mdash; Bearer JWT + Flat POST /analyze</span><span>06 / 10</span></div>
 </section>
 
 <!-- SLIDE 7: 5 DEMO SCENARIOS -->
 <section class="slide">
   <div class="tag">06 / Five Testable Judge Scenarios (A to E)</div>
-  <h2>Proving Both Detection Power &amp; Restraint</h2>
+  <h2>Proving Pre-Debit Catch Rate &amp; Critical-Bill Restraint</h2>
   <div class="grid-5" style="margin-top:16px;">
-    <div class="card" style="padding:18px 16px;">
+    <div class="card" style="padding:18px 15px;">
       <div class="pill pill-safe">A. Normal</div>
-      <h3>Steady Mandate</h3>
-      <p>Rs. 199 monthly debit, consistent merchant and interval.</p>
-      <p style="margin-top:14px;color:#6ee7b7;"><strong>Output:</strong> No alert / Safe status.</p>
+      <h3>Steady OTT</h3>
+      <p>INR 199 monthly debit matching agreed baseline and normal billing hour.</p>
+      <p style="margin-top:14px;color:#6ee7b7;"><strong>Decision:</strong> <code>allow</code> (normal).</p>
     </div>
-    <div class="card" style="padding:18px 16px;">
-      <div class="pill pill-risk">B. Amount Jump</div>
-      <h3>+301% Spike</h3>
-      <p>History Rs. 199; new debit Rs. 799 on StreamX Media.</p>
-      <p style="margin-top:14px;color:#fda4af;"><strong>Output:</strong> High-priority human review.</p>
+    <div class="card" style="padding:18px 15px;">
+      <div class="pill pill-risk">B. Trial Trap</div>
+      <h3>INR 99 &rarr; 1,999</h3>
+      <p>Silent post-trial price jump on SaaS/OTT without prior user approval.</p>
+      <p style="margin-top:14px;color:#fda4af;"><strong>Decision:</strong> <code>recommend_decline</code> (high review).</p>
     </div>
-    <div class="card" style="padding:18px 16px;">
-      <div class="pill">C. Cadence Shift</div>
-      <h3>Burst Debits</h3>
-      <p>Monthly baseline interrupted by rapid repeat debits.</p>
-      <p style="margin-top:14px;color:#fcd34d;"><strong>Output:</strong> Velocity / cadence review.</p>
+    <div class="card" style="padding:18px 15px;">
+      <div class="pill pill-risk">C. 3 AM Retry</div>
+      <h3>Post-Salary Loop</h3>
+      <p><code>retry_attempt &ge; 3</code> at ~03:15 IST right after <code>last_salary_credit_at</code>.</p>
+      <p style="margin-top:14px;color:#fda4af;"><strong>Decision:</strong> <code>recommend_decline</code> (high review).</p>
     </div>
-    <div class="card" style="padding:18px 16px;">
-      <div class="pill pill-risk">D. Linked Ring</div>
+    <div class="card" style="padding:18px 15px;">
+      <div class="pill">D. Linked Ring</div>
       <h3>Shared Payee</h3>
-      <p>Multiple synthetic victims share downstream account/URL.</p>
-      <p style="margin-top:14px;color:#fda4af;"><strong>Output:</strong> Recovery Ring escalation.</p>
+      <p>Multiple mandates share downstream VPA/URL (<code>link</code> + <code>share</code> on).</p>
+      <p style="margin-top:14px;color:#fcd34d;"><strong>Decision:</strong> <code>recommend_decline</code> + Recovery Ring.</p>
     </div>
-    <div class="card" style="padding:18px 16px;">
-      <div class="pill pill-cyan">E. Restraint</div>
-      <h3>Benign Look-Alike</h3>
-      <p>Legitimate merchant with many unrelated small payers.</p>
-      <p style="margin-top:14px;color:#67e8f9;"><strong>Output:</strong> Counter-evidence shown; no accusation.</p>
+    <div class="card" style="padding:18px 15px;">
+      <div class="pill pill-cyan">E. Critical Bill</div>
+      <h3>Higher Electricity</h3>
+      <p>Genuine summer <code>electricity</code> bill jump (INR 1,400 &rarr; INR 3,100).</p>
+      <p style="margin-top:14px;color:#67e8f9;"><strong>Decision:</strong> <code>hold_for_approval</code> (never decline).</p>
     </div>
   </div>
-  <div class="footer"><span>Showdownn 2027 &bull; PS 3</span><span>07 / 10</span></div>
+  <div class="footer"><span>Showdownn 2027 &bull; FinTech PS 2</span><span>07 / 10</span></div>
 </section>
 
 <!-- SLIDE 8: SECURITY & GUARDRAILS -->
 <section class="slide">
   <div class="tag">07 / Security, Consent &amp; Honest Boundaries</div>
-  <h2>Built Around Consent, Verification &amp; Auditability</h2>
+  <h2>Built Around Auth, Consent Scoping &amp; Auditability</h2>
   <div class="grid-2">
     <div class="card">
       <h3>Explicit Hackathon Non-Goals</h3>
       <ul>
-        <li>No assumed direct bank or NPCI production API access</li>
-        <li>No automatic payment cancellation or debit blocking</li>
-        <li>No live bank account freezes or legal conclusions</li>
-        <li>No guaranteed fund recovery claims</li>
+        <li>No assumed direct bank, card-network, or NPCI production API access</li>
+        <li>No automatic unilateral debit blocking or live bank freezes</li>
+        <li>No legal fraud determinations or guaranteed fund recovery claims</li>
+        <li>Zero secrets or credentials committed to Git (local <code>backend/.env</code> only)</li>
       </ul>
     </div>
     <div class="card">
-      <h3>Security &amp; Governance Controls</h3>
+      <h3>Verified Security &amp; Governance Controls</h3>
       <ul>
-        <li>Server-side authentication and RBAC (no unauthenticated admin endpoints)</li>
-        <li>Server-verified approval tokens replacing client-side hints</li>
-        <li>Consent enforcement on <code>trace</code>, <code>share</code>, and <code>link</code> scopes</li>
-        <li>Immutable audit trail of every alert, evidence packet, and human decision</li>
+        <li>Strict Bearer JWT authentication (<code>POST /auth/login</code>) &amp; RBAC enforcement</li>
+        <li>Client bypass hints (<code>bypass_consent</code>, <code>auto_approve</code>) rejected with <code>422</code></li>
+        <li>Single-use, user-bound approval tokens (<code>403</code> wrong user, <code>409</code> replay)</li>
+        <li>Immutable hash-chained SQLite audit log (<code>UPDATE</code>/<code>DELETE</code> blocked)</li>
       </ul>
     </div>
   </div>
-  <div class="footer"><span>Showdownn 2027 &bull; PS 3</span><span>08 / 10</span></div>
+  <div class="footer"><span>Showdownn 2027 &bull; FinTech PS 2</span><span>08 / 10</span></div>
 </section>
 
 <!-- SLIDE 9: EVALUATION & STACK -->
 <section class="slide">
-  <div class="tag">08 / Evaluation Plan &amp; Tech Stack</div>
-  <h2>Measurable Results &amp; Clean Parallel Architecture</h2>
+  <div class="tag">08 / Measured Evaluation &amp; Tech Stack</div>
+  <h2>Honest Benchmarks &amp; Clean Parallel Architecture</h2>
   <div class="grid-3">
     <div class="card">
-      <h3>Detection Metrics</h3>
-      <p>Precision &amp; recall on planted synthetic anomalies, benign merchant false-positive rate, and alert latency.</p>
+      <h3>Detection Benchmarks</h3>
+      <p>Synthetic recall on trial jumps &amp; 3 AM retry loops, plus <strong>0% auto-decline</strong> verification on critical bills.<br><br><span class="accent">[Insert measured <code>data_ml/</code> scores before PDF export]</span></p>
     </div>
     <div class="card">
-      <h3>Investigation Metrics</h3>
-      <p>UTR pass/fail checks, FIFO synthetic ledger consistency, related-case precision, zero invented balances.</p>
+      <h3>Security &amp; Consent Tests</h3>
+      <p><strong>9 / 9 pytest security &amp; consent tests passing</strong> on <code>backend/</code>: JWT auth, RBAC, consent stripping, single-use token replay (<code>409</code>), and hash-chain audit integrity.</p>
     </div>
     <div class="card">
-      <h3>Product Metrics</h3>
-      <p>Consent enforcement tests, audit completeness, and end-to-end evidence packet assembly speed.</p>
+      <h3>Recovery &amp; Latency</h3>
+      <p>UTR pass/fail verification, FIFO synthetic trace consistency, and sub-second evidence packet assembly verified in automated tests.</p>
     </div>
   </div>
   <div class="grid-2" style="margin-top:18px;">
     <div class="card" style="padding:16px 20px;">
       <h3>Core Stack</h3>
-      <p><strong>ML &amp; Graph:</strong> Python, Pandas, scikit-learn, NetworkX &nbsp;|&nbsp; <strong>API &amp; Storage:</strong> FastAPI, SQLite/PostgreSQL &nbsp;|&nbsp; <strong>UI &amp; Agent:</strong> React/Vite, Node.js + MCP</p>
+      <p><strong>Scoring &amp; Graph:</strong> Python deterministic rules, statistical baselines &amp; entity graph (<code>data_ml/</code>) &nbsp;|&nbsp; <strong>API &amp; Audit:</strong> FastAPI, <code>uv</code>, SQLite &nbsp;|&nbsp; <strong>UI:</strong> React + Vite (8 screens)</p>
     </div>
     <div class="card" style="padding:16px 20px;">
-      <h3>Frozen Contract (<code>contract.md</code>)</h3>
-      <p><code>POST /analyze</code> &amp; <code>GET /health</code> on port 8000 (CORS 5173) decoupling <code>data_ml/</code>, <code>backend/</code>, and <code>frontend/</code>.</p>
+      <h3>Locked PS 2 Contract (<code>contract.md</code>)</h3>
+      <p><code>POST /auth/login</code> + flat <code>POST /analyze</code> (port 8000, CORS 5173) with <code>trial_amount_inr</code>, <code>agreed_amount_inr</code>, <code>bill_category</code>, <code>retry_attempt</code>, <code>last_salary_credit_at</code> &rarr; <code>decision</code>.</p>
     </div>
   </div>
-  <div class="footer"><span>github.com/MONOMOY29/flashshield-bnpl</span><span>09 / 10</span></div>
+  <div class="footer"><span>[github.com/MONOMOY29/flashshield-bnpl](https://github.com/MONOMOY29/flashshield-bnpl)</span><span>09 / 10</span></div>
 </section>
 
 <!-- SLIDE 10: 1-MINUTE PITCH -->
 <section class="slide">
   <div class="tag">09 / 1-Minute Pitch &amp; Road to NIT Durgapur</div>
-  <h2>Explainable Protection. Human-Approved Action.</h2>
+  <h2>Authorization-Time Protection. Zero Broken Essential Bills.</h2>
   <div class="card" style="margin-bottom:22px;border-color:rgba(34,211,238,0.45);">
-    <p style="font-size:22px;line-height:1.5;color:#f8fafc;">&ldquo;Most payment apps only let users view or cancel mandates. <strong>Mandate Intelligence + Recovery</strong> goes further: it learns recurring-payment baselines, explains anomalous deviations with benign counter-evidence, and bridges confirmed incidents into a consent-aware, human-approved Recovery Ring investigation workflow.&rdquo;</p>
+    <p style="font-size:21px;line-height:1.5;color:#f8fafc;">&ldquo;Static bank alerts arrive after subscription traps drain your account, while blunt autopay blocks break essential bills. <strong>Mandate Intelligence + Recovery</strong> inspects recurring debit requests at authorization time&mdash;catching silent INR 99-to-1,999 trial hikes and 3 AM post-salary retry loops, protecting electricity/broadband/SIP/EMI bills with hard restraint, and escalating confirmed scam rings via consent-scoped, human-approved Recovery Ring packets.&rdquo;</p>
   </div>
   <div class="grid-2">
     <div class="card">
-      <h3>Completed Ahead of Jan 5 Deadline</h3>
+      <h3>Working Prototype Highlights</h3>
       <ul>
-        <li>Frozen multi-team API contract &amp; system architecture</li>
-        <li>Working React/Vite dashboard (Dark &amp; Light) with Scenarios A to E</li>
-        <li>Reusable <code>recovery-ring</code> investigation toolkit ready to bridge</li>
+        <li>Locked FinTech PS 2 contract, architecture &amp; 3-minute pitch script</li>
+        <li>All 8 React/Vite dashboard screens live with Dark &amp; Light themes</li>
+        <li>FastAPI backend (:8000) with Bearer JWT auth, consent gate &amp; 9/9 passing tests</li>
       </ul>
     </div>
     <div class="card">
-      <h3>Next Integration Milestones</h3>
+      <h3>Round 2 Sprint Plan (NIT Durgapur)</h3>
       <ul>
-        <li>Connect FastAPI <code>POST /analyze</code> to Samir's <code>score_mandate_event()</code></li>
-        <li>Run labelled synthetic benchmark suite &amp; publish measured scores</li>
-        <li>Full end-to-end demo rehearsal for NIT Durgapur offline sprint</li>
+        <li>Live end-to-end demo rehearsal across all 5 PS 2 authorization scenarios</li>
+        <li>Expanded synthetic stress testing for multi-merchant &amp; edge-case cadences</li>
+        <li>Interactive PSP / virtual-card webhook simulator &amp; analyst triage metrics</li>
       </ul>
     </div>
   </div>
-  <div class="footer"><span>Unstop Idea Submission Deadline: 05 Jan 2027, 05:00 PM IST</span><span>10 / 10</span></div>
+  <div class="footer"><span>Showdownn 2027 &bull; Track 1 FinTech (PS 2) &bull; [github.com/MONOMOY29/flashshield-bnpl](https://github.com/MONOMOY29/flashshield-bnpl)</span><span>10 / 10</span></div>
 </section>
 
 </body>

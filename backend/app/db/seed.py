@@ -1,19 +1,22 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.core.security import hash_password
 from app.models.entities import User
 
-DEMO_USERS = [
-    ("demo_user", "UserPass123!", "user"),
-    ("demo_analyst", "AnalystPass123!", "analyst"),
-    ("demo_admin", "AdminPass123!", "admin"),
-]
-
 
 def seed_demo_users(db: Session) -> None:
+    configured_users = [
+        ("demo_user", settings.demo_user_password, "user"),
+        ("demo_analyst", settings.demo_analyst_password, "analyst"),
+        ("demo_admin", settings.demo_admin_password, "admin"),
+    ]
+
     created_any = False
-    for username, password, role in DEMO_USERS:
+    for username, password, role in configured_users:
+        if not password:
+            continue
         exists = db.execute(
             select(User).where(User.username == username)
         ).scalar_one_or_none()
@@ -26,5 +29,6 @@ def seed_demo_users(db: Session) -> None:
                 )
             )
             created_any = True
+
     if created_any:
         db.commit()

@@ -2,21 +2,14 @@ import json
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import desc, select
+from sqlalchemy import asc, desc, select
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user
 from app.db.session import get_db
 from app.models.entities import AnalysisRecord, User
-from app.schemas.analyze import (
-    AnalyzeRequest,
-    AnalyzeResponse,
-    ConsentPreview,
-    DetectionOutput,
-)
-from app.schemas.consent import ConsentFlags
+from app.schemas.analyze import AnalyzeRequest, AnalyzeResponse
 from app.services.audit import append_audit_log
-from app.services.consent_gate import build_scoped_context
 from app.services.ml_adapter import run_detection
 
 router = APIRouter(prefix="/analyze", tags=["analyze"])
@@ -24,137 +17,134 @@ router = APIRouter(prefix="/analyze", tags=["analyze"])
 DEMO_SCENARIO_PRESETS: dict[str, dict[str, Any]] = {
     "A_normal": {
         "label": "A. Normal (199/mo steady -> No alert)",
-        "event": {
-            "mandate_id": "MND-1001",
-            "merchant_id": "MRC-STREAM-01",
+        "payload": {
+            "user_id": "u_101",
+            "mandate_id": "m_501",
+            "merchant_id": "merch_streambox",
+            "amount_inr": 199.0,
+            "timestamp": "2027-01-01T09:00:00Z",
+            "consent": {"trace": False, "share": False, "link": False},
             "merchant_name": "StreamBox India",
             "merchant_vpa": "streambox@okaxis",
-            "merchant_category": "OTT Subscription",
             "scenario_tag": "A_normal",
-            "debit_amount": 199.0,
             "baseline_amount": 199.0,
-            "cadence": "monthly",
-            "debits_last_24h": 1,
-            "retry_count": 0,
             "utr_number": "UTR202701010001",
-            "debit_timestamp": "2027-01-01T09:00:00Z",
         },
-        "consent": {"trace": False, "share": False, "link": False},
     },
     "B_amount_change": {
         "label": "B. Amount Change (199 -> 799 -> High-priority review)",
-        "event": {
-            "mandate_id": "MND-1002",
-            "merchant_id": "MRC-TRIAL-99",
+        "payload": {
+            "user_id": "u_101",
+            "mandate_id": "m_502",
+            "merchant_id": "merch_quickfit",
+            "amount_inr": 799.0,
+            "timestamp": "2027-01-02T11:15:00Z",
+            "consent": {"trace": True, "share": True, "link": False},
             "merchant_name": "QuickFit Pro Trial",
             "merchant_vpa": "quickfitpro@ybl",
-            "merchant_category": "Fitness App",
             "scenario_tag": "B_amount_change",
-            "debit_amount": 799.0,
             "baseline_amount": 199.0,
-            "cadence": "monthly",
-            "debits_last_24h": 1,
-            "retry_count": 0,
             "payee_metadata_changed": True,
             "utr_number": "UTR202701020799",
-            "debit_timestamp": "2027-01-02T11:15:00Z",
         },
-        "consent": {"trace": True, "share": True, "link": False},
     },
     "C_frequency_shift": {
         "label": "C. Frequency Shift (Burst debits -> Cadence review)",
-        "event": {
-            "mandate_id": "MND-1003",
-            "merchant_id": "MRC-CLOUD-42",
+        "payload": {
+            "user_id": "u_101",
+            "mandate_id": "m_503",
+            "merchant_id": "merch_cloudvault",
+            "amount_inr": 249.0,
+            "timestamp": "2027-01-03T03:40:00Z",
+            "consent": {"trace": True, "share": True, "link": False},
             "merchant_name": "CloudVault Backup",
             "merchant_vpa": "cloudvault@okicici",
-            "merchant_category": "Cloud Storage",
             "scenario_tag": "C_frequency_shift",
-            "debit_amount": 249.0,
             "baseline_amount": 249.0,
-            "cadence": "monthly",
             "debits_last_24h": 4,
             "retry_count": 4,
             "utr_number": "UTR202701030249",
-            "debit_timestamp": "2027-01-03T03:40:00Z",
         },
-        "consent": {"trace": True, "share": True, "link": False},
     },
     "D_linked_incident": {
         "label": "D. Linked Incident (Shared payee -> Recovery Ring case)",
-        "event": {
-            "mandate_id": "MND-1004",
-            "merchant_id": "MRC-SHELL-77",
+        "payload": {
+            "user_id": "u_101",
+            "mandate_id": "m_504",
+            "merchant_id": "merch_easyrewards",
+            "amount_inr": 999.0,
+            "timestamp": "2027-01-04T14:20:00Z",
+            "consent": {"trace": True, "share": True, "link": True},
             "merchant_name": "EasyRewards Club",
             "merchant_vpa": "easyrewards@paytm",
-            "merchant_category": "Rewards Club",
             "scenario_tag": "D_linked_incident",
-            "debit_amount": 999.0,
             "baseline_amount": 199.0,
-            "cadence": "monthly",
             "debits_last_24h": 2,
             "retry_count": 1,
             "utr_number": "UTR202701040999",
-            "debit_timestamp": "2027-01-04T14:20:00Z",
             "shared_payees": ["collect-ring-07@upi"],
             "linked_urls": ["https://renew-fast.example/mandate"],
-            "related_mandates": ["MND-8821", "MND-8840"],
+            "related_mandates": ["m_8821", "m_8840"],
         },
-        "consent": {"trace": True, "share": True, "link": True},
     },
     "E_false_positive": {
         "label": "E. False Positive (Benign merchant -> Counter-evidence shown)",
-        "event": {
-            "mandate_id": "MND-1005",
-            "merchant_id": "MRC-BENIGN-12",
+        "payload": {
+            "user_id": "u_101",
+            "mandate_id": "m_505",
+            "merchant_id": "merch_edulearn",
+            "amount_inr": 599.0,
+            "timestamp": "2027-01-05T08:05:00Z",
+            "consent": {"trace": False, "share": False, "link": False},
             "merchant_name": "EduLearn Annual Pass",
             "merchant_vpa": "edulearn@okhdfcbank",
-            "merchant_category": "Education",
             "scenario_tag": "E_false_positive",
-            "debit_amount": 599.0,
             "baseline_amount": 199.0,
-            "cadence": "monthly",
-            "debits_last_24h": 1,
-            "retry_count": 0,
             "merchant_verified_benign": True,
             "prior_user_notice": True,
             "utr_number": "UTR202701050599",
-            "debit_timestamp": "2027-01-05T08:05:00Z",
         },
-        "consent": {"trace": False, "share": False, "link": False},
     },
 }
 
 
 def _to_analyze_response(record: AnalysisRecord) -> AnalyzeResponse:
-    raw_event = json.loads(record.raw_event_json)
-    analysis_dict = json.loads(record.analysis_result_json)
-    detection = DetectionOutput(**analysis_dict)
-    consent = ConsentFlags(
-        trace=record.consent_trace,
-        share=record.consent_share,
-        link=record.consent_link,
-    )
-    gate = build_scoped_context(
-        consent=consent,
-        raw_event=raw_event,
-        analysis_result=analysis_dict,
-    )
+    result = json.loads(record.analysis_result_json)
     return AnalyzeResponse(
+        alert_level=result["alert_level"],
+        risk_score=result["risk_score"],
+        confidence=result["confidence"],
+        reason_codes=result["reason_codes"],
+        counter_evidence=result["counter_evidence"],
+        suggested_action=result["suggested_action"],
+        requires_human_approval=True,
+        recovery_ring_eligible=bool(result["recovery_ring_eligible"]),
         analysis_id=record.id,
-        mandate_id=record.mandate_id,
-        merchant_id=record.merchant_id,
-        scenario_tag=record.scenario_tag,
+        engine=result.get("engine", "backend_fallback_rules_v1"),
         created_at=record.created_at.isoformat(),
-        detection=detection,
-        consent_preview=ConsentPreview(
-            allowed_scopes=gate.allowed_scopes,
-            denied_scopes=gate.denied_scopes,
-            can_escalate=gate.can_escalate,
-            blocked_reason=gate.blocked_reason,
-            stripped_fields=gate.stripped_fields,
-        ),
     )
+
+
+def _load_mandate_history(
+    db: Session,
+    *,
+    mandate_id: str,
+    owner_user_id: str,
+) -> list[dict[str, Any]]:
+    prior_rows = (
+        db.execute(
+            select(AnalysisRecord)
+            .where(
+                AnalysisRecord.mandate_id == mandate_id,
+                AnalysisRecord.user_id == owner_user_id,
+            )
+            .order_by(asc(AnalysisRecord.created_at))
+            .limit(50)
+        )
+        .scalars()
+        .all()
+    )
+    return [json.loads(row.raw_event_json) for row in prior_rows]
 
 
 @router.get("/presets")
@@ -164,29 +154,33 @@ def get_demo_presets(
     return DEMO_SCENARIO_PRESETS
 
 
-@router.post("", response_model=AnalyzeResponse, status_code=status.HTTP_201_CREATED)
+@router.post("", response_model=AnalyzeResponse, status_code=status.HTTP_200_OK)
 def analyze_mandate_event(
     payload: AnalyzeRequest,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> AnalyzeResponse:
-    detection = run_detection(payload.event)
-    raw_event_dict = payload.event.model_dump()
-    detection_dict = detection.model_dump()
+    raw_event = payload.model_dump(exclude={"consent"})
+    history = _load_mandate_history(
+        db,
+        mandate_id=payload.mandate_id,
+        owner_user_id=current_user.id,
+    )
+    detection = run_detection(raw_event, history)
 
     record = AnalysisRecord(
         user_id=current_user.id,
-        mandate_id=payload.event.mandate_id,
-        merchant_id=payload.event.merchant_id,
-        scenario_tag=payload.event.scenario_tag,
+        mandate_id=payload.mandate_id,
+        merchant_id=payload.merchant_id,
+        scenario_tag=payload.scenario_tag,
         consent_trace=payload.consent.trace,
         consent_share=payload.consent.share,
         consent_link=payload.consent.link,
-        risk_score=detection.risk_score,
-        confidence_score=detection.confidence_score,
-        decision=detection.decision,
-        raw_event_json=json.dumps(raw_event_dict, sort_keys=True),
-        analysis_result_json=json.dumps(detection_dict, sort_keys=True),
+        risk_score=detection["risk_score"],
+        confidence_score=detection["confidence"],
+        decision=detection["alert_level"],
+        raw_event_json=json.dumps(raw_event, sort_keys=True),
+        analysis_result_json=json.dumps(detection, sort_keys=True),
     )
     db.add(record)
     db.flush()
@@ -199,13 +193,13 @@ def analyze_mandate_event(
         resource_type="analysis_record",
         resource_id=record.id,
         details={
+            "subject_user_id": payload.user_id,
             "mandate_id": record.mandate_id,
             "merchant_id": record.merchant_id,
-            "scenario_tag": record.scenario_tag,
-            "decision": record.decision,
-            "risk_score": record.risk_score,
+            "alert_level": detection["alert_level"],
+            "risk_score": detection["risk_score"],
             "consent": payload.consent.model_dump(),
-            "engine": detection.engine,
+            "engine": detection["engine"],
         },
     )
     db.commit()

@@ -14,6 +14,7 @@ def test_health_and_unauthenticated_blocked(client: TestClient) -> None:
     assert health.json()["status"] == "ok"
 
     assert client.get("/analyze").status_code == 401
+    assert client.post("/analyze", json={}).status_code == 401
     assert client.get("/escalations").status_code == 401
     assert client.get("/audit/logs").status_code == 401
 
@@ -34,14 +35,65 @@ def test_self_registration_ignores_role_hints_and_rbac_enforced(
     assert reg.status_code == 201, reg.text
     assert reg.json()["role"] == "user"
 
-    # Regular user blocked from analyst/admin endpoints
     assert client.get("/auth/admin-check", headers=user_headers).status_code == 403
     assert client.get("/audit/logs", headers=user_headers).status_code == 403
     assert client.get("/audit/verify", headers=user_headers).status_code == 403
 
-    # Analyst allowed
     assert client.get("/auth/admin-check", headers=analyst_headers).status_code == 200
     assert client.get("/audit/logs", headers=analyst_headers).status_code == 200
+
+
+def test_exact_contract_six_field_payload_and_history_baseline(
+    client: TestClient,
+    user_headers: dict[str, str],
+) -> None:
+    # 1. Seed a normal historical debit (INR 199)
+    first = client.post(
+        "/analyze",
+        json={
+            "user_id": "u_101",
+            "mandate_id": "m_hist_baseline",
+            "merchant_id": "merch_streamx",
+            "amount_inr": 199,
+            "timestamp": "2026-12-03T18:30:00Z",
+            "consent": {"trace": True, "share": False, "link": True},
+        },
+        headers=user_headers,
+    )
+    assert first.status_code == 200, first.text
+    assert first.json()["alert_level"] == "normal"
+
+    # 2. Sudden jump to INR 799 on the same mandate triggers high_review from SQLite history
+    jump = client.post(
+        "/analyze",
+        json={
+            "user_id": "u_101",
+            "mandate_id": "m_hist_baseline",
+            "merchant_id": "merch_streamx",
+            "amount_inr": 799,
+            "timestamp": "2027-01-03T18:30:00Z",
+            "consent": {"trace": True, "share": False, "link": True},
+        },
+        headers=user_headers,
+    )
+    assert jump.status_code == 200, jump.text
+    body = jump.json()
+
+    expected_keys = {
+        "alert_level",
+        "risk_score",
+        "confidence",
+        "reason_codes",
+        "counter_evidence",
+        "suggested_action",
+        "requires_human_approval",
+        "recovery_ring_eligible",
+    }
+    assert expected_keys.issubset(body.keys())
+    assert body["alert_level"] == "high_review"
+    assert body["requires_human_approval"] is True
+    assert body["recovery_ring_eligible"] is True
+    assert any("Amount jump" in code for code in body["reason_codes"])
 
 
 def test_all_five_demo_scenarios_and_restraint(
@@ -51,31 +103,26 @@ def test_all_five_demo_scenarios_and_restraint(
     presets = client.get("/analyze/presets", headers=user_headers).json()
     expected = {
         "A_normal": "normal",
-        "B_amount_change": "high_priority_review",
-        "C_frequency_shift": "high_priority_review",
-        "D_linked_incident": "high_priority_review",
+        "B_amount_change": "high_review",
+        "C_frequency_shift": "high_review",
+        "D_linked_incident": "high_review",
         "E_false_positive": "review",
     }
 
-    for scenario_key, expected_decision in expected.items():
+    for scenario_key, expected_level in expected.items():
         resp = client.post(
             "/analyze",
-            json={
-                "event": presets[scenario_key]["event"],
-                "consent": presets[scenario_key]["consent"],
-            },
+            json=presets[scenario_key]["payload"],
             headers=user_headers,
         )
-        assert resp.status_code == 201, f"{scenario_key}: {resp.text}"
+        assert resp.status_code == 200, f"{scenario_key}: {resp.text}"
         body = resp.json()
-        assert body["detection"]["decision"] == expected_decision
+        assert body["alert_level"] == expected_level
         assert body["requires_human_approval"] is True
-        assert body["auto_action_taken"] is False
 
         if scenario_key == "E_false_positive":
-            assert body["detection"]["restraint_applied"] is True
-            assert body["detection"]["escalation_recommended"] is False
-            assert len(body["detection"]["counter_evidence"]) >= 2
+            assert body["recovery_ring_eligible"] is False
+            assert len(body["counter_evidence"]) >= 2
 
 
 def test_client_bypass_hints_rejected(
@@ -83,16 +130,14 @@ def test_client_bypass_hints_rejected(
     user_headers: dict[str, str],
 ) -> None:
     presets = client.get("/analyze/presets", headers=user_headers).json()
-
-    bad_analyze = client.post(
-        "/analyze",
-        json={
-            "event": presets["B_amount_change"]["event"],
-            "consent": {"trace": True, "share": True, "link": False, "bypass_consent": True},
-        },
-        headers=user_headers,
-    )
-    assert bad_analyze.status_code == 422
+    b_payload = dict(presets["B_amount_change"]["payload"])
+    b_payload["consent"] = {
+        "trace": True,
+        "share": True,
+        "link": False,
+        "bypass_consent": True,
+    }
+    assert client.post("/analyze", json=b_payload, headers=user_headers).status_code == 422
 
     bad_escalate = client.post(
         "/escalations",
@@ -111,12 +156,12 @@ def test_consent_gate_blocks_without_share_and_strips_unconsented_scopes(
     user_headers: dict[str, str],
 ) -> None:
     presets = client.get("/analyze/presets", headers=user_headers).json()
-    d_event = presets["D_linked_incident"]["event"]
+    d_base = presets["D_linked_incident"]["payload"]
 
-    # 1. share=False must block escalation (403)
+    # 1. share=False blocks escalation (403)
     no_share = client.post(
         "/analyze",
-        json={"event": d_event, "consent": {"trace": True, "share": False, "link": True}},
+        json={**d_base, "consent": {"trace": True, "share": False, "link": True}},
         headers=user_headers,
     ).json()
     tok_no_share = client.post(
@@ -131,10 +176,10 @@ def test_consent_gate_blocks_without_share_and_strips_unconsented_scopes(
     )
     assert blocked.status_code == 403
 
-    # 2. share=True, trace=False, link=False -> strips trace_context and link_context
+    # 2. share=True, trace=False, link=False strips trace_context and link_context
     share_only = client.post(
         "/analyze",
-        json={"event": d_event, "consent": {"trace": False, "share": True, "link": False}},
+        json={**d_base, "consent": {"trace": False, "share": True, "link": False}},
         headers=user_headers,
     ).json()
     tok_share_only = client.post(
@@ -163,12 +208,10 @@ def test_approval_token_binding_and_single_use(
     analyst_headers: dict[str, str],
 ) -> None:
     presets = client.get("/analyze/presets", headers=user_headers).json()
-    payload = {
-        "event": presets["B_amount_change"]["event"],
-        "consent": presets["B_amount_change"]["consent"],
-    }
-    a1 = client.post("/analyze", json=payload, headers=user_headers).json()["analysis_id"]
-    a2 = client.post("/analyze", json=payload, headers=user_headers).json()["analysis_id"]
+    b_payload = presets["B_amount_change"]["payload"]
+
+    a1 = client.post("/analyze", json=b_payload, headers=user_headers).json()["analysis_id"]
+    a2 = client.post("/analyze", json=b_payload, headers=user_headers).json()["analysis_id"]
 
     tok_a1 = client.post(
         f"/escalations/request-approval/{a1}",
@@ -213,10 +256,11 @@ def test_scenario_d_full_escalation_and_packet_latency(
     user_headers: dict[str, str],
 ) -> None:
     presets = client.get("/analyze/presets", headers=user_headers).json()
-    d = presets["D_linked_incident"]
+    d_payload = presets["D_linked_incident"]["payload"]
+
     analysis_id = client.post(
         "/analyze",
-        json={"event": d["event"], "consent": d["consent"]},
+        json=d_payload,
         headers=user_headers,
     ).json()["analysis_id"]
     appr_token = client.post(
@@ -245,6 +289,7 @@ def test_scenario_d_full_escalation_and_packet_latency(
     assert rr["intake_language"] == "hi"
     assert rr["utr_check"]["passed"] is True
     assert rr["fifo_trace"]["hop_count"] >= 2
+    assert rr["fifo_trace"]["traced_amount"] == 999.0
     assert "link_context" in data["scoped_payload"]
     assert "no live bank/NPCI calls" in rr["guardrail_notice"]
 

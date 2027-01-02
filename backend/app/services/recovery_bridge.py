@@ -47,9 +47,14 @@ def _run_fifo_trace(scoped_payload: dict[str, Any]) -> dict[str, Any]:
             "hops": [],
         }
 
-    debit_amount = trace_ctx.get("debit_amount")
-    merchant_vpa = scoped_payload.get("merchant_context", {}).get("merchant_vpa") or "unknown@upi"
-    timestamp = trace_ctx.get("debit_timestamp") or datetime.now(UTC).isoformat()
+    debit_amount = trace_ctx.get("amount_inr")
+    merchant_vpa = (
+        scoped_payload.get("merchant_context", {}).get("merchant_vpa")
+        or scoped_payload.get("merchant_context", {}).get("merchant_id")
+        or "unknown@upi"
+    )
+    timestamp = trace_ctx.get("timestamp") or datetime.now(UTC).isoformat()
+
 
     hops: list[dict[str, Any]] = [
         {
