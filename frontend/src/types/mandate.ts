@@ -1,9 +1,22 @@
 export type AlertLevel = 'normal' | 'review' | 'high_review'
 
+export type AnalyzeDecision = 'allow' | 'hold_for_approval' | 'recommend_decline'
+
+export type BillCategory =
+  | 'ott'
+  | 'saas'
+  | 'gym'
+  | 'electricity'
+  | 'broadband'
+  | 'sip'
+  | 'emi'
+  | 'other'
+
 export type RiskCategoryLabel = 'Safe' | 'Suspicious' | 'High Risk'
 
 export interface AnalyzeResponse {
   alert_level: AlertLevel
+  decision?: AnalyzeDecision
   risk_score: number
   confidence: number
   reason_codes: string[]

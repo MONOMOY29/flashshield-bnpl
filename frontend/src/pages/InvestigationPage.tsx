@@ -11,7 +11,7 @@ import {
   ShieldCheck,
   UserCheck,
 } from 'lucide-react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { ConsentBlockedNotice } from '../components/common/ConsentBlockedNotice'
 import { RiskBadge } from '../components/common/RiskBadge'
 import { useConsent } from '../context/ConsentProvider'
@@ -20,6 +20,7 @@ import {
   DEMO_SCENARIOS,
   getMandateInvestigation,
 } from '../data/demoData'
+import { useAnalyzeScenario } from '../hooks/useAnalyzeScenario'
 import { mapAlertLevelToLabel } from '../types/mandate'
 
 export function InvestigationPage() {
@@ -31,8 +32,20 @@ export function InvestigationPage() {
   const mandateParam = searchParams.get('mandate')
   const scenarioParam = searchParams.get('scenario')
 
-  const { mandate, scenario, analysis, detectionCategory, missingData } =
-    getMandateInvestigation(mandateParam, scenarioParam)
+  const {
+    mandate,
+    scenario,
+    analysis: fallbackAnalysis,
+    detectionCategory,
+    missingData,
+  } = getMandateInvestigation(mandateParam, scenarioParam)
+
+  const { analysis, source, isLoading, retry } = useAnalyzeScenario({
+    mandateId: mandate.id,
+    amountInr: mandate.amountInr,
+    consent,
+    fallback: fallbackAnalysis,
+  })
 
   const isLinkedCase = mandate.id === 'm_508' || scenario?.id === 'D'
   const isLinkedBlocked = isLinkedCase && !consent.link
@@ -68,13 +81,56 @@ export function InvestigationPage() {
           </div>
         </div>
 
-        <span className="inline-flex items-center gap-2 rounded-full border border-border-subtle bg-bg-card px-3 py-1 text-xs font-semibold text-text-secondary">
+        <div className="flex items-center gap-2">
           <span
-            aria-hidden="true"
-            className="h-2 w-2 rounded-full bg-accent-primary"
-          />
-          <span>DEMO DATA</span>
-        </span>
+            className="inline-flex items-center gap-2 rounded-full border border-border-subtle bg-bg-card px-3 py-1 text-xs font-semibold"
+            style={{
+              color:
+                source === 'live'
+                  ? 'var(--color-status-success)'
+                  : 'var(--color-text-secondary)',
+            }}
+          >
+            <span
+              aria-hidden="true"
+              className="h-2 w-2 rounded-full"
+              style={{
+                backgroundColor:
+                  source === 'live'
+                    ? 'var(--color-status-success)'
+                    : 'var(--color-status-warning)',
+              }}
+            />
+            <span>
+              {isLoading
+                ? 'DEMO DATA: checking backend...'
+                : source === 'live'
+                  ? 'Live backend'
+                  : source === 'auth_required'
+                    ? 'DEMO DATA: login required'
+                    : 'DEMO DATA: backend offline'}
+            </span>
+          </span>
+
+          {source === 'auth_required' && !isLoading && (
+            <Link
+              to="/settings"
+              className="rounded-full border border-border-subtle bg-bg-card px-3 py-1 text-xs font-semibold text-accent-primary hover:bg-bg-secondary"
+            >
+              Sign in
+            </Link>
+          )}
+
+          {source === 'offline' && !isLoading && (
+            <button
+              type="button"
+              onClick={retry}
+              className="rounded-full border border-border-subtle bg-bg-card px-3 py-1 text-xs font-semibold text-accent-primary hover:bg-bg-secondary"
+            >
+              Retry
+            </button>
+          )}
+        </div>
       </section>
 
       {/* Scenario & Mandate Switcher */}

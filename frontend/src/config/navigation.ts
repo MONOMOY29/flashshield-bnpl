@@ -6,6 +6,7 @@ import {
   CreditCard,
   Home,
   Search,
+  Send,
   Settings,
   ShieldCheck,
 } from 'lucide-react'
@@ -32,6 +33,13 @@ export const NAV_ITEMS: NavItem[] = [
     path: '/mandates',
     icon: CreditCard,
     description: 'Active UPI mandates, behavioural baselines, and recurring debit schedules.',
+  },
+  {
+    id: 'incoming-debit',
+    label: 'Incoming Debit Request',
+    path: '/incoming-debit',
+    icon: Send,
+    description: 'Simulate pre-debit authorization checks with flat POST /analyze fields.',
   },
   {
     id: 'investigation',
