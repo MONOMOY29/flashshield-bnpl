@@ -1,7 +1,12 @@
 import { useEffect, useState } from 'react'
+import { useAuth } from '../context/AuthProvider'
 import type { ConsentSettings } from '../context/ConsentProvider'
 import { DEMO_MANDATES } from '../data/demoData'
-import { analyzeMandate, type AnalyzeRequest } from '../services/api'
+import {
+  analyzeMandate,
+  ApiStatusError,
+  type AnalyzeRequest,
+} from '../services/api'
 import type { AnalyzeResponse } from '../types/mandate'
 
 interface UseAnalyzeParams {
@@ -12,9 +17,11 @@ interface UseAnalyzeParams {
   enabled?: boolean
 }
 
+export type AnalyzeSource = 'live' | 'auth_required' | 'offline'
+
 export interface UseAnalyzeResult {
   analysis: AnalyzeResponse
-  source: 'live' | 'fallback'
+  source: AnalyzeSource
   isLoading: boolean
   retry: () => void
 }
@@ -26,13 +33,24 @@ export function useAnalyzeScenario({
   fallback,
   enabled = true,
 }: UseAnalyzeParams): UseAnalyzeResult {
+  const { accessToken, clearSession } = useAuth()
   const [liveAnalysis, setLiveAnalysis] = useState<AnalyzeResponse | null>(null)
+  const [source, setSource] = useState<AnalyzeSource>(
+    accessToken ? 'offline' : 'auth_required',
+  )
   const [isLoading, setIsLoading] = useState(false)
   const [retryToken, setRetryToken] = useState(0)
 
   useEffect(() => {
     if (!enabled) {
       setLiveAnalysis(null)
+      setIsLoading(false)
+      return
+    }
+
+    if (!accessToken) {
+      setLiveAnalysis(null)
+      setSource('auth_required')
       setIsLoading(false)
       return
     }
@@ -54,16 +72,23 @@ export function useAnalyzeScenario({
 
     setIsLoading(true)
 
-    analyzeMandate(payload)
+    analyzeMandate(payload, accessToken)
       .then((result) => {
         if (!cancelled) {
           setLiveAnalysis(result)
+          setSource('live')
           setIsLoading(false)
         }
       })
-      .catch(() => {
+      .catch((err: unknown) => {
         if (!cancelled) {
           setLiveAnalysis(null)
+          if (err instanceof ApiStatusError && err.status === 401) {
+            clearSession()
+            setSource('auth_required')
+          } else {
+            setSource('offline')
+          }
           setIsLoading(false)
         }
       })
@@ -73,6 +98,8 @@ export function useAnalyzeScenario({
     }
   }, [
     enabled,
+    accessToken,
+    clearSession,
     mandateId,
     amountInr,
     consent.trace,
@@ -83,7 +110,7 @@ export function useAnalyzeScenario({
 
   return {
     analysis: liveAnalysis ?? fallback,
-    source: liveAnalysis ? 'live' : 'fallback',
+    source,
     isLoading,
     retry: () => setRetryToken((prev) => prev + 1),
   }

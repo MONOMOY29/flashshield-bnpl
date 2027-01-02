@@ -7,7 +7,7 @@ import {
   ShieldCheck,
   UserCheck,
 } from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useConsent } from '../../context/ConsentProvider'
 import { DEMO_SCENARIOS } from '../../data/demoData'
 import { useAnalyzeScenario } from '../../hooks/useAnalyzeScenario'
@@ -70,12 +70,22 @@ export function ScenarioAlertCard() {
                 }}
               />
               {isLoading
-                ? 'Checking backend...'
+                ? 'DEMO DATA: checking backend...'
                 : source === 'live'
                   ? 'Live backend'
-                  : 'DEMO DATA: backend offline'}
+                  : source === 'auth_required'
+                    ? 'DEMO DATA: login required'
+                    : 'DEMO DATA: backend offline'}
             </span>
-            {source === 'fallback' && !isLoading && (
+            {source === 'auth_required' && !isLoading && (
+              <Link
+                to="/settings"
+                className="rounded-md border border-border-subtle bg-bg-secondary px-2 py-0.5 text-[11px] font-semibold text-accent-primary hover:bg-bg-canvas"
+              >
+                Sign in
+              </Link>
+            )}
+            {source === 'offline' && !isLoading && (
               <button
                 type="button"
                 onClick={retry}

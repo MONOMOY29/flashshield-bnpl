@@ -11,7 +11,7 @@ import {
   ShieldCheck,
   UserCheck,
 } from 'lucide-react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { ConsentBlockedNotice } from '../components/common/ConsentBlockedNotice'
 import { RiskBadge } from '../components/common/RiskBadge'
 import { useConsent } from '../context/ConsentProvider'
@@ -103,14 +103,25 @@ export function InvestigationPage() {
             />
             <span>
               {isLoading
-                ? 'Checking backend...'
+                ? 'DEMO DATA: checking backend...'
                 : source === 'live'
                   ? 'Live backend'
-                  : 'DEMO DATA: backend offline'}
+                  : source === 'auth_required'
+                    ? 'DEMO DATA: login required'
+                    : 'DEMO DATA: backend offline'}
             </span>
           </span>
 
-          {source === 'fallback' && !isLoading && (
+          {source === 'auth_required' && !isLoading && (
+            <Link
+              to="/settings"
+              className="rounded-full border border-border-subtle bg-bg-card px-3 py-1 text-xs font-semibold text-accent-primary hover:bg-bg-secondary"
+            >
+              Sign in
+            </Link>
+          )}
+
+          {source === 'offline' && !isLoading && (
             <button
               type="button"
               onClick={retry}

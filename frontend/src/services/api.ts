@@ -26,6 +26,26 @@ export interface HealthResponse {
   status: string
 }
 
+export interface LoginRequest {
+  username: string
+  password: string
+}
+
+export interface LoginResponse {
+  access_token: string
+  token_type?: string
+}
+
+export class ApiStatusError extends Error {
+  status: number
+
+  constructor(message: string, status: number) {
+    super(message)
+    this.name = 'ApiStatusError'
+    this.status = status
+  }
+}
+
 function isValidAlertLevel(value: unknown): value is AlertLevel {
   return value === 'normal' || value === 'review' || value === 'high_review'
 }
@@ -84,10 +104,8 @@ export async function checkHealth(): Promise<HealthResponse> {
   return data as HealthResponse
 }
 
-export async function analyzeMandate(
-  payload: AnalyzeRequest,
-): Promise<AnalyzeResponse> {
-  const res = await fetchWithTimeout(`${getApiBaseUrl()}/analyze`, {
+export async function login(payload: LoginRequest): Promise<LoginResponse> {
+  const res = await fetchWithTimeout(`${getApiBaseUrl()}/auth/login`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -96,7 +114,45 @@ export async function analyzeMandate(
   })
 
   if (!res.ok) {
-    throw new Error(`Analyze request failed with status ${res.status}`)
+    throw new ApiStatusError(
+      res.status === 401
+        ? 'Invalid username or password.'
+        : `Login failed with status ${res.status}`,
+      res.status,
+    )
+  }
+
+  const data: unknown = await res.json()
+  if (
+    !data ||
+    typeof data !== 'object' ||
+    typeof (data as Record<string, unknown>).access_token !== 'string' ||
+    !(data as Record<string, unknown>).access_token
+  ) {
+    throw new Error('Invalid /auth/login response payload')
+  }
+
+  return data as LoginResponse
+}
+
+export async function analyzeMandate(
+  payload: AnalyzeRequest,
+  accessToken: string,
+): Promise<AnalyzeResponse> {
+  const res = await fetchWithTimeout(`${getApiBaseUrl()}/analyze`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${accessToken}`,
+    },
+    body: JSON.stringify(payload),
+  })
+
+  if (!res.ok) {
+    throw new ApiStatusError(
+      `Analyze request failed with status ${res.status}`,
+      res.status,
+    )
   }
 
   const data: unknown = await res.json()

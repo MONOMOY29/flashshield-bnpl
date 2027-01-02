@@ -1,4 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { AuthProvider } from './context/AuthProvider'
 import { ConsentProvider } from './context/ConsentProvider'
 import { ThemeProvider } from './context/ThemeProvider'
 import { AppShell } from './components/layout/AppShell'
@@ -15,7 +16,8 @@ import { TimelinePage } from './pages/TimelinePage'
 export function App() {
   return (
     <ThemeProvider>
-      <ConsentProvider>
+      <AuthProvider>
+        <ConsentProvider>
         <BrowserRouter>
           <Routes>
             <Route element={<AppShell />}>
@@ -44,7 +46,8 @@ export function App() {
             </Route>
           </Routes>
         </BrowserRouter>
-      </ConsentProvider>
+        </ConsentProvider>
+      </AuthProvider>
     </ThemeProvider>
   )
 }
