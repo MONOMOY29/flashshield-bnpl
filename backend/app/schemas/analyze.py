@@ -5,6 +5,17 @@ from pydantic import BaseModel, ConfigDict, Field
 from app.schemas.consent import ConsentFlags
 
 AlertLevel = Literal["normal", "review", "high_review"]
+Decision = Literal["allow", "hold_for_approval", "recommend_decline"]
+BillCategory = Literal[
+    "ott",
+    "saas",
+    "gym",
+    "electricity",
+    "broadband",
+    "sip",
+    "emi",
+    "other",
+]
 
 
 class AnalyzeRequest(BaseModel):
@@ -17,6 +28,13 @@ class AnalyzeRequest(BaseModel):
     amount_inr: float = Field(gt=0)
     timestamp: str = Field(min_length=1, max_length=64)
     consent: ConsentFlags = Field(default_factory=ConsentFlags)
+
+    # Optional PS 2 authorization-time fields
+    trial_amount_inr: float | None = Field(default=None, gt=0)
+    agreed_amount_inr: float | None = Field(default=None, gt=0)
+    bill_category: BillCategory = "other"
+    retry_attempt: int = Field(default=1, ge=1)
+    last_salary_credit_at: str | None = Field(default=None, max_length=64)
 
     # Optional enrichment fields (used by presets / extended telemetry)
     merchant_name: str | None = Field(default=None, max_length=128)
@@ -39,12 +57,13 @@ class AnalyzeRequest(BaseModel):
 class AnalyzeResponse(BaseModel):
     # Exact contract.md response fields
     alert_level: AlertLevel
+    decision: Decision
     risk_score: float = Field(ge=0.0, le=1.0)
     confidence: float = Field(ge=0.0, le=1.0)
     reason_codes: list[str]
     counter_evidence: list[str]
     suggested_action: str
-    requires_human_approval: bool = True
+    requires_human_approval: bool
     recovery_ring_eligible: bool
 
     # Additive backend metadata for escalation & audit linking

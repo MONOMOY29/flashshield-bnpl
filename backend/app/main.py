@@ -8,7 +8,7 @@ from app.api.audit import router as audit_router
 from app.api.auth import router as auth_router
 from app.api.escalations import router as escalations_router
 from app.db.init_db import init_db
-from app.db.seed import seed_demo_users
+from app.db.seed import seed_demo_baseline_history, seed_demo_users
 from app.db.session import SessionLocal
 
 
@@ -18,6 +18,7 @@ async def lifespan(_app: FastAPI):
     db = SessionLocal()
     try:
         seed_demo_users(db)
+        seed_demo_baseline_history(db)
     finally:
         db.close()
     yield
@@ -46,8 +47,6 @@ app.include_router(auth_router)
 app.include_router(analyze_router)
 app.include_router(escalations_router)
 app.include_router(audit_router)
-
-
 
 
 @app.get("/health")
