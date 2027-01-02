@@ -1,5 +1,10 @@
 import type { ConsentSettings } from '../context/ConsentProvider'
-import type { AlertLevel, AnalyzeResponse } from '../types/mandate'
+import type {
+  AlertLevel,
+  AnalyzeDecision,
+  AnalyzeResponse,
+  BillCategory,
+} from '../types/mandate'
 
 const DEFAULT_BASE_URL = 'http://localhost:8000'
 const REQUEST_TIMEOUT_MS = 4000
@@ -20,6 +25,19 @@ export interface AnalyzeRequest {
   amount_inr: number
   timestamp: string
   consent: ConsentSettings
+  trial_amount_inr?: number | null
+  agreed_amount_inr?: number | null
+  bill_category?: BillCategory
+  retry_attempt?: number
+  last_salary_credit_at?: string | null
+  merchant_name?: string
+  scenario_tag?: string
+}
+
+export interface AnalyzePreset {
+  id: string
+  label?: string
+  payload: Partial<AnalyzeRequest>
 }
 
 export interface HealthResponse {
@@ -48,6 +66,14 @@ export class ApiStatusError extends Error {
 
 function isValidAlertLevel(value: unknown): value is AlertLevel {
   return value === 'normal' || value === 'review' || value === 'high_review'
+}
+
+export function isValidDecision(value: unknown): value is AnalyzeDecision {
+  return (
+    value === 'allow' ||
+    value === 'hold_for_approval' ||
+    value === 'recommend_decline'
+  )
 }
 
 function isStringArray(value: unknown): value is string[] {
@@ -133,6 +159,63 @@ export async function login(payload: LoginRequest): Promise<LoginResponse> {
   }
 
   return data as LoginResponse
+}
+
+export async function fetchAnalyzePresets(
+  accessToken: string,
+): Promise<Record<string, Partial<AnalyzeRequest>>> {
+  const res = await fetchWithTimeout(`${getApiBaseUrl()}/analyze/presets`, {
+    method: 'GET',
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+  })
+
+  if (!res.ok) {
+    throw new ApiStatusError(
+      `Presets request failed with status ${res.status}`,
+      res.status,
+    )
+  }
+
+  const data: unknown = await res.json()
+  if (!data || typeof data !== 'object') {
+    throw new Error('Invalid /analyze/presets response')
+  }
+
+  const normalized: Record<string, Partial<AnalyzeRequest>> = {}
+  const record = data as Record<string, unknown>
+
+  if (Array.isArray(record.presets)) {
+    for (const item of record.presets) {
+      if (item && typeof item === 'object') {
+        const obj = item as Record<string, unknown>
+        const key =
+          typeof obj.id === 'string'
+            ? obj.id
+            : typeof obj.preset_id === 'string'
+              ? obj.preset_id
+              : null
+        const payload =
+          obj.payload && typeof obj.payload === 'object'
+            ? (obj.payload as Partial<AnalyzeRequest>)
+            : (obj as Partial<AnalyzeRequest>)
+        if (key) normalized[key] = payload
+      }
+    }
+    return normalized
+  }
+
+  for (const [key, val] of Object.entries(record)) {
+    if (val && typeof val === 'object') {
+      const obj = val as Record<string, unknown>
+      normalized[key] =
+        obj.payload && typeof obj.payload === 'object'
+          ? (obj.payload as Partial<AnalyzeRequest>)
+          : (obj as Partial<AnalyzeRequest>)
+    }
+  }
+  return normalized
 }
 
 export async function analyzeMandate(

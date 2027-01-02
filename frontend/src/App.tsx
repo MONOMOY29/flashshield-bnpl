@@ -6,6 +6,7 @@ import { AppShell } from './components/layout/AppShell'
 import { NAV_ITEMS } from './config/navigation'
 import { AnalyticsPage } from './pages/AnalyticsPage'
 import { ApprovalsPage } from './pages/ApprovalsPage'
+import { IncomingDebitPage } from './pages/IncomingDebitPage'
 import { InvestigationPage } from './pages/InvestigationPage'
 import { MandatesPage } from './pages/MandatesPage'
 import { OverviewPage } from './pages/OverviewPage'
@@ -26,6 +27,8 @@ export function App() {
 
                 if (item.id === 'mandates') {
                   element = <MandatesPage />
+                } else if (item.id === 'incoming-debit') {
+                  element = <IncomingDebitPage />
                 } else if (item.id === 'investigation') {
                   element = <InvestigationPage />
                 } else if (item.id === 'timeline') {
